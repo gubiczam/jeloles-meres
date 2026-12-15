@@ -194,7 +194,8 @@ function showIntro(kind) {
     el.innerHTML = `<h2>${number}. feladattípus: rajzolás</h2>${what}${drawDemo}${label}<p>Ha mindent bejelöltél, nyomj <kbd>Enter</kbd>-t (vagy a „Kész, következő” gombot). Előbb két gyakorlókép jön, ezeket nem mérjük.</p><p><button class="primary" id="go">Gyakorlás indítása</button></p>`;
   } else if (kind === "fix") {
     el.innerHTML = `<h2>${number}. feladattípus: javítás</h2><p>Itt egy gép már tett <b>javaslatokat</b> (sárga keretek). Ezeket egyenként végignézed:</p>
-      <ul class="plain"><li><kbd>J</kbd> — <b>jó</b>: a keret nagyjából pontosan egy tárgyat fog közre, és a neve is helyes.</li>
+      <p class="warn"><b>Figyelem: a gép gyakran téved, a javaslatoknak nagyjából a fele hibás.</b> Rossz helyen van, rossz a neve, csak a tárgy egy részét fogja közre, vagy ugyanazt a tárgyat másodszor jelöli. Csak azt fogadd el, amit te magad is pontosan így jelöltél volna.</p>
+      <ul class="plain"><li><kbd>J</kbd> — <b>jó</b>: a keret szorosan, egyetlen tárgyat fog közre, és a neve is helyes.</li>
       <li><kbd>C</kbd> — <b>rossz a címke</b>: a keret jó, de a név nem; kiválasztod a helyeset.</li>
       <li><kbd>T</kbd> — <b>törlés</b>: nincs ott ilyen tárgy, a keret nagyon pontatlan, vagy ugyanazt a tárgyat már egy másik keret jelöli.</li></ul>
       <p>Miután minden javaslatot elbíráltál, <b>rajzold be, ami kimaradt</b>, ugyanúgy, mint a rajzolásnál (kihúzás + név). Ha kész vagy, <kbd>Enter</kbd>.</p>${what}<p>Két gyakorlókép jön.</p><p><button class="primary" id="go">Gyakorlás indítása</button></p>`;
@@ -255,7 +256,7 @@ function updateHint() {
   const h = $("hint");
   if (current.mode === "fix" && activeSuggestion() >= 0) {
     const left = current.suggestions.filter(s => s.state === "pending").length;
-    h.className = "fixhint"; h.innerHTML = `Bíráld el a kiemelt sárga javaslatot: <kbd>J</kbd> jó, <kbd>C</kbd> rossz címke, <kbd>T</kbd> törlés. Hátravan: <b>${left}</b>.`;
+    h.className = "fixhint"; h.innerHTML = `Bíráld el a kiemelt sárga javaslatot (a gép gyakran téved!): <kbd>J</kbd> jó, <kbd>C</kbd> rossz címke, <kbd>T</kbd> törlés. Hátravan: <b>${left}</b>.`;
   } else if (current.mode === "fix") {
     h.className = "fixhint"; h.innerHTML = `Javaslatok elbírálva. Most <b>húzd ki, ami kimaradt</b> (keret + név), majd <kbd>Enter</kbd>.`;
   } else {
