@@ -3,323 +3,662 @@
   "classes": [
     {
       "en": "aeroplane",
-      "hu": "rep\u00fcl\u0151g\u00e9p"
+      "hu": "rep\u00fcl\u0151g\u00e9p",
+      "syn": [
+        "rep\u00fcl\u0151"
+      ]
     },
     {
       "en": "bicycle",
-      "hu": "ker\u00e9kp\u00e1r"
+      "hu": "ker\u00e9kp\u00e1r",
+      "syn": [
+        "bicikli",
+        "bringa",
+        "ker\u00e9kp\u00e1r"
+      ]
     },
     {
       "en": "bird",
-      "hu": "mad\u00e1r"
+      "hu": "mad\u00e1r",
+      "syn": []
     },
     {
       "en": "boat",
-      "hu": "haj\u00f3"
+      "hu": "haj\u00f3",
+      "syn": [
+        "cs\u00f3nak",
+        "vitorl\u00e1s"
+      ]
     },
     {
       "en": "bus",
-      "hu": "busz"
+      "hu": "busz",
+      "syn": [
+        "aut\u00f3busz"
+      ]
     },
     {
       "en": "car",
-      "hu": "aut\u00f3"
+      "hu": "aut\u00f3",
+      "syn": [
+        "kocsi",
+        "g\u00e9pkocsi",
+        "szem\u00e9lyaut\u00f3"
+      ]
     },
     {
       "en": "cat",
-      "hu": "macska"
+      "hu": "macska",
+      "syn": [
+        "cica"
+      ]
     },
     {
       "en": "cow",
-      "hu": "teh\u00e9n"
+      "hu": "teh\u00e9n",
+      "syn": [
+        "marha",
+        "borj\u00fa"
+      ]
     },
     {
       "en": "dog",
-      "hu": "kutya"
+      "hu": "kutya",
+      "syn": [
+        "kutyus",
+        "kiskutya"
+      ]
     },
     {
       "en": "horse",
-      "hu": "l\u00f3"
+      "hu": "l\u00f3",
+      "syn": []
     },
     {
       "en": "motorbike",
-      "hu": "motorker\u00e9kp\u00e1r"
+      "hu": "motorker\u00e9kp\u00e1r",
+      "syn": [
+        "motor",
+        "robog\u00f3"
+      ]
     },
     {
       "en": "sheep",
-      "hu": "birka"
+      "hu": "birka",
+      "syn": [
+        "b\u00e1r\u00e1ny",
+        "juh"
+      ]
     },
     {
       "en": "train",
-      "hu": "vonat"
+      "hu": "vonat",
+      "syn": []
     },
     {
       "en": "elephant",
-      "hu": "elef\u00e1nt"
+      "hu": "elef\u00e1nt",
+      "syn": []
     },
     {
       "en": "bear",
-      "hu": "medve"
+      "hu": "medve",
+      "syn": [
+        "jegesmedve"
+      ]
     },
     {
       "en": "zebra",
-      "hu": "zebra"
+      "hu": "zebra",
+      "syn": []
     },
     {
       "en": "giraffe",
-      "hu": "zsir\u00e1f"
+      "hu": "zsir\u00e1f",
+      "syn": []
     },
     {
       "en": "truck",
-      "hu": "teheraut\u00f3"
+      "hu": "teheraut\u00f3",
+      "syn": [
+        "kamion",
+        "furgon"
+      ]
     },
     {
       "en": "person",
-      "hu": "ember"
+      "hu": "ember",
+      "syn": [
+        "f\u00e9rfi",
+        "n\u0151",
+        "gyerek",
+        "fi\u00fa",
+        "l\u00e1ny",
+        "baba",
+        "emberek"
+      ]
     },
     {
       "en": "traffic light",
-      "hu": "k\u00f6zleked\u00e9si l\u00e1mpa"
+      "hu": "k\u00f6zleked\u00e9si l\u00e1mpa",
+      "syn": []
     },
     {
       "en": "fire hydrant",
-      "hu": "t\u0171zcsap"
+      "hu": "t\u0171zcsap",
+      "syn": []
     },
     {
       "en": "stop sign",
-      "hu": "stopt\u00e1bla"
+      "hu": "stopt\u00e1bla",
+      "syn": []
     },
     {
       "en": "parking meter",
-      "hu": "parkol\u00f3\u00f3ra"
+      "hu": "parkol\u00f3\u00f3ra",
+      "syn": []
     },
     {
       "en": "bench",
-      "hu": "pad"
+      "hu": "pad",
+      "syn": [
+        "padka"
+      ]
     },
     {
       "en": "chair",
-      "hu": "sz\u00e9k"
+      "hu": "sz\u00e9k",
+      "syn": []
     },
     {
       "en": "diningtable",
-      "hu": "\u00e9tkez\u0151asztal"
+      "hu": "\u00e9tkez\u0151asztal",
+      "syn": [
+        "asztal"
+      ]
     },
     {
       "en": "pottedplant",
-      "hu": "cserepes n\u00f6v\u00e9ny"
+      "hu": "cserepes n\u00f6v\u00e9ny",
+      "syn": [
+        "n\u00f6v\u00e9ny",
+        "vir\u00e1g",
+        "cser\u00e9p"
+      ]
     },
     {
       "en": "backpack",
-      "hu": "h\u00e1tizs\u00e1k"
+      "hu": "h\u00e1tizs\u00e1k",
+      "syn": [
+        "t\u00e1ska"
+      ]
     },
     {
       "en": "umbrella",
-      "hu": "eserny\u0151"
+      "hu": "eserny\u0151",
+      "syn": []
     },
     {
       "en": "handbag",
-      "hu": "k\u00e9zit\u00e1ska"
+      "hu": "k\u00e9zit\u00e1ska",
+      "syn": [
+        "t\u00e1ska",
+        "retik\u00fcl"
+      ]
     },
     {
       "en": "tie",
-      "hu": "nyakkend\u0151"
+      "hu": "nyakkend\u0151",
+      "syn": []
     },
     {
       "en": "suitcase",
-      "hu": "b\u0151r\u00f6nd"
+      "hu": "b\u0151r\u00f6nd",
+      "syn": [
+        "koffer"
+      ]
     },
     {
       "en": "microwave",
-      "hu": "mikrohull\u00e1m\u00fa s\u00fct\u0151"
+      "hu": "mikrohull\u00e1m\u00fa s\u00fct\u0151",
+      "syn": [
+        "mikr\u00f3"
+      ]
     },
     {
       "en": "oven",
-      "hu": "s\u00fct\u0151"
+      "hu": "s\u00fct\u0151",
+      "syn": [
+        "t\u0171zhely"
+      ]
     },
     {
       "en": "toaster",
-      "hu": "keny\u00e9rpir\u00edt\u00f3"
+      "hu": "keny\u00e9rpir\u00edt\u00f3",
+      "syn": []
     },
     {
       "en": "sink",
-      "hu": "mosd\u00f3"
+      "hu": "mosd\u00f3",
+      "syn": [
+        "mosogat\u00f3"
+      ]
     },
     {
       "en": "refrigerator",
-      "hu": "h\u0171t\u0151szekr\u00e9ny"
+      "hu": "h\u0171t\u0151szekr\u00e9ny",
+      "syn": [
+        "h\u0171t\u0151"
+      ]
     },
     {
       "en": "bed",
-      "hu": "\u00e1gy"
+      "hu": "\u00e1gy",
+      "syn": []
     },
     {
       "en": "toilet",
-      "hu": "WC"
+      "hu": "WC",
+      "syn": [
+        "v\u00e9c\u00e9",
+        "wc"
+      ]
     },
     {
       "en": "sofa",
-      "hu": "kanap\u00e9"
+      "hu": "kanap\u00e9",
+      "syn": [
+        "kanap\u00e9",
+        "d\u00edv\u00e1ny"
+      ]
     },
     {
       "en": "frisbee",
-      "hu": "frizbi"
+      "hu": "frizbi",
+      "syn": []
     },
     {
       "en": "skis",
-      "hu": "s\u00edl\u00e9c"
+      "hu": "s\u00edl\u00e9c",
+      "syn": [
+        "s\u00ed"
+      ]
     },
     {
       "en": "snowboard",
-      "hu": "snowboard"
+      "hu": "snowboard",
+      "syn": []
     },
     {
       "en": "sports ball",
-      "hu": "labda"
+      "hu": "labda",
+      "syn": [
+        "foci",
+        "focilabda",
+        "kos\u00e1rlabda",
+        "teniszlabda"
+      ]
     },
     {
       "en": "kite",
-      "hu": "s\u00e1rk\u00e1ny"
+      "hu": "s\u00e1rk\u00e1ny",
+      "syn": [
+        "pap\u00edrs\u00e1rk\u00e1ny"
+      ]
     },
     {
       "en": "baseball bat",
-      "hu": "baseball\u00fct\u0151"
+      "hu": "baseball\u00fct\u0151",
+      "syn": []
     },
     {
       "en": "baseball glove",
-      "hu": "baseballkeszty\u0171"
+      "hu": "baseballkeszty\u0171",
+      "syn": []
     },
     {
       "en": "skateboard",
-      "hu": "g\u00f6rdeszka"
+      "hu": "g\u00f6rdeszka",
+      "syn": []
     },
     {
       "en": "surfboard",
-      "hu": "sz\u00f6rfdeszka"
+      "hu": "sz\u00f6rfdeszka",
+      "syn": []
     },
     {
       "en": "tennis racket",
-      "hu": "tenisz\u00fct\u0151"
+      "hu": "tenisz\u00fct\u0151",
+      "syn": []
     },
     {
       "en": "banana",
-      "hu": "ban\u00e1n"
+      "hu": "ban\u00e1n",
+      "syn": []
     },
     {
       "en": "apple",
-      "hu": "alma"
+      "hu": "alma",
+      "syn": []
     },
     {
       "en": "sandwich",
-      "hu": "szendvics"
+      "hu": "szendvics",
+      "syn": []
     },
     {
       "en": "orange",
-      "hu": "narancs"
+      "hu": "narancs",
+      "syn": [
+        "mandarin"
+      ]
     },
     {
       "en": "broccoli",
-      "hu": "brokkoli"
+      "hu": "brokkoli",
+      "syn": []
     },
     {
       "en": "carrot",
-      "hu": "r\u00e9pa"
+      "hu": "r\u00e9pa",
+      "syn": [
+        "s\u00e1rgar\u00e9pa"
+      ]
     },
     {
       "en": "hot dog",
-      "hu": "hot dog"
+      "hu": "hot dog",
+      "syn": []
     },
     {
       "en": "pizza",
-      "hu": "pizza"
+      "hu": "pizza",
+      "syn": []
     },
     {
       "en": "donut",
-      "hu": "f\u00e1nk"
+      "hu": "f\u00e1nk",
+      "syn": [
+        "f\u00e1nk"
+      ]
     },
     {
       "en": "cake",
-      "hu": "torta"
+      "hu": "torta",
+      "syn": [
+        "s\u00fctem\u00e9ny"
+      ]
     },
     {
       "en": "laptop",
-      "hu": "laptop"
+      "hu": "laptop",
+      "syn": [
+        "notebook"
+      ]
     },
     {
       "en": "mouse",
-      "hu": "eg\u00e9r"
+      "hu": "eg\u00e9r",
+      "syn": [
+        "sz\u00e1m\u00edt\u00f3g\u00e9pes eg\u00e9r"
+      ]
     },
     {
       "en": "remote",
-      "hu": "t\u00e1vir\u00e1ny\u00edt\u00f3"
+      "hu": "t\u00e1vir\u00e1ny\u00edt\u00f3",
+      "syn": [
+        "t\u00e1vkapcsol\u00f3"
+      ]
     },
     {
       "en": "keyboard",
-      "hu": "billenty\u0171zet"
+      "hu": "billenty\u0171zet",
+      "syn": [
+        "klaviat\u00fara"
+      ]
     },
     {
       "en": "cell phone",
-      "hu": "mobiltelefon"
+      "hu": "mobiltelefon",
+      "syn": [
+        "telefon",
+        "okostelefon",
+        "mobil"
+      ]
     },
     {
       "en": "book",
-      "hu": "k\u00f6nyv"
+      "hu": "k\u00f6nyv",
+      "syn": []
     },
     {
       "en": "clock",
-      "hu": "\u00f3ra"
+      "hu": "\u00f3ra",
+      "syn": [
+        "fali\u00f3ra"
+      ]
     },
     {
       "en": "vase",
-      "hu": "v\u00e1za"
+      "hu": "v\u00e1za",
+      "syn": []
     },
     {
       "en": "scissors",
-      "hu": "oll\u00f3"
+      "hu": "oll\u00f3",
+      "syn": []
     },
     {
       "en": "teddy bear",
-      "hu": "pl\u00fcssmaci"
+      "hu": "pl\u00fcssmaci",
+      "syn": [
+        "maci",
+        "mack\u00f3"
+      ]
     },
     {
       "en": "hair drier",
-      "hu": "hajsz\u00e1r\u00edt\u00f3"
+      "hu": "hajsz\u00e1r\u00edt\u00f3",
+      "syn": [
+        "f\u00f6hn"
+      ]
     },
     {
       "en": "toothbrush",
-      "hu": "fogkefe"
+      "hu": "fogkefe",
+      "syn": []
     },
     {
       "en": "wine glass",
-      "hu": "borospoh\u00e1r"
+      "hu": "borospoh\u00e1r",
+      "syn": [
+        "poh\u00e1r"
+      ]
     },
     {
       "en": "cup",
-      "hu": "b\u00f6gre"
+      "hu": "b\u00f6gre",
+      "syn": [
+        "cs\u00e9sze",
+        "poh\u00e1r"
+      ]
     },
     {
       "en": "fork",
-      "hu": "villa"
+      "hu": "villa",
+      "syn": []
     },
     {
       "en": "knife",
-      "hu": "k\u00e9s"
+      "hu": "k\u00e9s",
+      "syn": []
     },
     {
       "en": "spoon",
-      "hu": "kan\u00e1l"
+      "hu": "kan\u00e1l",
+      "syn": []
     },
     {
       "en": "bowl",
-      "hu": "t\u00e1l"
+      "hu": "t\u00e1l",
+      "syn": [
+        "t\u00e1lka"
+      ]
     },
     {
       "en": "tvmonitor",
-      "hu": "t\u00e9v\u00e9 / monitor"
+      "hu": "t\u00e9v\u00e9 / monitor",
+      "syn": [
+        "tv",
+        "telev\u00edzi\u00f3",
+        "monitor",
+        "k\u00e9perny\u0151"
+      ]
     },
     {
       "en": "bottle",
-      "hu": "palack"
+      "hu": "palack",
+      "syn": [
+        "\u00fcveg",
+        "flakon"
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "classes": [
+        18,
+        2,
+        6,
+        8,
+        9,
+        11,
+        7,
+        13,
+        14,
+        15,
+        16
+      ],
+      "name": "Emberek \u00e9s \u00e1llatok"
+    },
+    {
+      "classes": [
+        1,
+        5,
+        10,
+        0,
+        4,
+        12,
+        17,
+        3
+      ],
+      "name": "J\u00e1rm\u0171vek"
+    },
+    {
+      "classes": [
+        19,
+        20,
+        21,
+        22,
+        23
+      ],
+      "name": "Utc\u00e1n"
+    },
+    {
+      "classes": [
+        27,
+        28,
+        29,
+        30,
+        31
+      ],
+      "name": "T\u00e1sk\u00e1k \u00e9s viselet"
+    },
+    {
+      "classes": [
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49
+      ],
+      "name": "Sport"
+    },
+    {
+      "classes": [
+        79,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77
+      ],
+      "name": "Konyhai eszk\u00f6z\u00f6k"
+    },
+    {
+      "classes": [
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59
+      ],
+      "name": "\u00c9tel"
+    },
+    {
+      "classes": [
+        24,
+        39,
+        26,
+        37,
+        25,
+        38
+      ],
+      "name": "B\u00fator"
+    },
+    {
+      "classes": [
+        78,
+        60,
+        61,
+        62,
+        63,
+        64
+      ],
+      "name": "Elektronika"
+    },
+    {
+      "classes": [
+        32,
+        33,
+        34,
+        35,
+        36
+      ],
+      "name": "H\u00e1ztart\u00e1si g\u00e9pek"
+    },
+    {
+      "classes": [
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71
+      ],
+      "name": "Egy\u00e9b t\u00e1rgyak"
     }
   ],
   "idle_seconds": 30,
