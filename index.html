@@ -85,6 +85,13 @@
   #review button { padding:4px 10px; margin-left:4px; }
   #pause { position:fixed; inset:0; background:rgba(27,34,50,.94); color:#fff; display:none; align-items:center; justify-content:center; flex-direction:column; gap:14px; font-size:22px; z-index:20; cursor:pointer; }
   #toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:var(--ink); color:#fff; padding:11px 20px; border-radius:10px; display:none; z-index:30; max-width:90vw; }
+  #help { position:fixed; inset:0; background:rgba(27,34,50,.94); display:none; align-items:center; justify-content:center; z-index:20; }
+  #help .card { margin:0; max-width:620px; max-height:90vh; overflow:auto; }
+  #help ul { padding-left:20px; }
+  #help li { margin:6px 0; }
+  #hint .fb { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  #hint.feedback { background:#eef8f0; }
+  #hint.feedback.bad { background:#fff6e6; }
   .hidden { display:none !important; }
   .demo { display:flex; gap:18px; align-items:flex-start; margin:12px 0; }
   .demo svg { flex:none; border:1px solid var(--line); border-radius:8px; background:#fbfbfd; }
@@ -128,6 +135,7 @@
     <div id="progress" title="20 perc"><div id="bar"></div></div>
     <span class="spacer"></span>
     <button id="undoBtn" title="Z">Visszavonás (Z)</button>
+    <button id="helpBtn" title="?">Segítség</button>
     <button id="pauseBtn" title="P">Szünet (P)</button>
     <button id="nextBtn" class="primary" title="Enter">Kész, következő (Enter)</button>
     <button id="finishBtn">Befejezem</button>
@@ -148,6 +156,18 @@
 
 <section id="done" class="card hidden"></section>
 <div id="pause"><div>Szünet</div><div style="font-size:15px">A képet elrejtettem, az idő nem fut. Folytatás: <kbd>P</kbd> vagy kattintás.</div></div>
+<div id="help"><div class="card">
+  <h2>Röviden a feladatról</h2>
+  <ul>
+    <li>Jelöld be a jobb oldali listán szereplő <b>összes</b> tárgyat, a kicsiket és a részben takartakat is.</li>
+    <li><b>Keret:</b> húzd ki az egérrel, vagy kattints a tárgy egyik sarkára, majd az átellenes sarkára. Utána kezdd el beírni a nevét, és nyomj <kbd>Enter</kbd>-t.</li>
+    <li>Ami nincs a listán (pl. fa, ház, ablak, lámpa, cipő), azt hagyd ki. Ha mégis keretet húztál rá, válaszd a „Nincs a listán, kihagyom” gombot.</li>
+    <li><b>Sárga javaslatok:</b> <kbd>J</kbd> jó, <kbd>C</kbd> rossz a címke, <kbd>T</kbd> törlés. A modell gyakran téved, csak azt fogadd el, amit magad is így jelöltél volna.</li>
+    <li>Hibát a <kbd>Z</kbd> vagy a Visszavonás gomb javít. Ha egy képpel végeztél: <kbd>Enter</kbd>. Szünet: <kbd>P</kbd>. Kilépés: Befejezem.</li>
+  </ul>
+  <p class="muted">Amíg ezt olvasod, az óra áll.</p>
+  <p><button id="helpClose" class="primary">Vissza a képhez</button></p>
+</div></div>
 <div id="toast"></div>
 
 <script>
@@ -157,7 +177,7 @@ const $ = id => document.getElementById(id);
 const canvas = $("canvas"), ctx = canvas.getContext("2d");
 const ENDPOINT = (window.TIMING_ENDPOINT || "").trim();
 let study = null, state = null, steps = [], current = null, img = null, scale = 1;
-let drag = null, cursor = null, pending = null, picker = null, paused = false, pauseStart = 0, lastInput = 0, tick = null;
+let drag = null, cursor = null, pending = null, picker = null, paused = false, pauseStart = 0, pauseKind = null, lastInput = 0, tick = null, feedback = null;
 
 const now = () => performance.now();
 const fold = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -229,7 +249,7 @@ function showIntro(kind) {
   const el = $("intro");
   if (kind === "practice") {
     el.innerHTML = `<h2>Röviden a feladatról</h2>
-      <p>Először két gyakorlóképen kipróbálhatod, ezeknek az idejét még nem mérem.</p>
+      <p>Először két gyakorlóképen kipróbálhatod, ezeknek az idejét még nem mérem. Mindkettő után megmutatom, mit találtál el, és mit hagytál ki.</p>
       <h3>Mit kell bejelölni?</h3>
       <p>Minden tárgyat, amely szerepel a jobb oldali listán (ember, autó, szék, bögre, könyv stb.), akkor is, ha kicsi, vagy valami részben eltakarja. Ha egy képen 30 ember van, mind a 30-at. Ez a 80 kategória a COCO-ból, az object detection egyik legelterjedtebb benchmark adathalmazából származik.</p>
       <p class="warn">Ami nincs a listán (például fa, ház, ablak, lámpa, cipő), azt nem kell bejelölni. Ha véletlenül mégis keretet húztál rá, a keresőben válaszd a „Nincs a listán, kihagyom” lehetőséget.</p>
@@ -238,7 +258,7 @@ function showIntro(kind) {
         <ellipse cx="100" cy="78" rx="62" ry="40" fill="#cfd8e8"/><rect x="38" y="38" width="124" height="80" fill="none" stroke="#2f6fde" stroke-width="2"/>
         <circle cx="38" cy="38" r="5" fill="#c0392b"/><circle cx="162" cy="118" r="5" fill="#c0392b"/><path d="M48 44 L150 110" stroke="#c0392b" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr)"/>
         <text x="38" y="28" font-size="11" text-anchor="middle" fill="#1d2433">lenyomod</text><text x="162" y="134" font-size="11" text-anchor="middle" fill="#1d2433">elengeded</text></svg>
-        <div>Nyomd le az egérgombot a tárgy egyik sarkánál, húzd át az átellenes sarokig, majd engedd el. A keret szorosan illeszkedjen a tárgyhoz: ne lógjon túl rajta nagyon, és ne is vágjon bele. Ezután megjelenik egy kereső, ahol elég elkezdeni beírni a tárgy nevét (a „szé” után már ott a szék), majd <kbd>Enter</kbd>. Magyarul és angolul is kereshetsz. Ha valamit elrontottál, a <kbd>Z</kbd> visszavonja.</div></div>
+        <div>Nyomd le az egérgombot a tárgy egyik sarkánál, húzd át az átellenes sarokig, majd engedd el. Touchpadon két kattintással is megy: kattints a tárgy egyik sarkára, majd az átellenes sarkára. A keret szorosan illeszkedjen a tárgyhoz: ne lógjon túl rajta nagyon, és ne is vágjon bele. Ezután megjelenik egy kereső, ahol elég elkezdeni beírni a tárgy nevét (a „szé” után már ott a szék), majd <kbd>Enter</kbd>. Magyarul és angolul is kereshetsz. Ha valamit elrontottál, a <kbd>Z</kbd> visszavonja.</div></div>
       <p>A képek egy részén egy előre betanított modell már javasolt kereteket (sárgával). Ezeket egyenként ellenőrzöd, mielőtt a hiányzó tárgyakat berajzolod:</p>
       <ul class="plain"><li><kbd>J</kbd> <b>Jó:</b> a keret szorosan egyetlen tárgyat fog közre, és a címke is helyes.</li>
       <li><kbd>C</kbd> <b>Rossz címke:</b> a keret jó, de a név nem, ezért kiválasztod a helyeset.</li>
@@ -269,7 +289,7 @@ function fit() {
   canvas.width = Math.round(img.naturalWidth * scale); canvas.height = Math.round(img.naturalHeight * scale);
 }
 
-function showImage(step) {
+function showImage(step, attempt = 1) {
   const task = study.tasks[step.task];
   const im = new Image();
   im.onload = () => {
@@ -277,10 +297,10 @@ function showImage(step) {
     const t = now();
     current = { ...base("image"), step: state.step, seq: state.step, task: step.task, file: task.file, image_id: task.image_id, mode: step.mode, practice: step.practice,
       width: task.width, height: task.height, display_scale: scale, viewport: [window.innerWidth, window.innerHeight],
-      shown_ms: t, submit_ms: null, paused_ms: 0, gaps_ms: [], undos: 0, boxes: [], reviews: [], discarded: [],
+      shown_ms: t, submit_ms: null, paused_ms: 0, help_ms: 0, confirm_ms: 0, attempt, gaps_ms: [], undos: 0, boxes: [], reviews: [], discarded: [],
       suggestions: step.mode === "fix" ? task.suggestions.map(s => ({ ...s, state: "pending" })) : [] };
     current.actions = [];
-    drag = null; pending = null; closePicker(); lastInput = t;
+    drag = null; pending = null; feedback = null; closePicker(); lastInput = t; $("nextBtn").textContent = "Kész, következő (Enter)";
     const measuredIndex = steps.slice(0, state.step + 1).filter(s => s.task !== undefined && !s.practice).length;
     const practiceIndex = steps.slice(0, state.step + 1).filter(s => s.practice).length;
     $("pos").textContent = step.practice ? `Gyakorlókép ${practiceIndex}/2` : `${measuredIndex}. kép`;
@@ -300,13 +320,14 @@ function activeSuggestion() { return current && current.suggestions.findIndex(s 
 
 function updateHint() {
   const h = $("hint");
+  if (feedback) { renderFeedbackHint(); positionReview(); return; }
   if (current.mode === "fix" && activeSuggestion() >= 0) {
     const left = current.suggestions.filter(s => s.state === "pending").length;
     h.className = "fixhint"; h.innerHTML = `Ellenőrizd a kiemelt sárga javaslatot: <kbd>J</kbd> jó, <kbd>C</kbd> rossz címke, <kbd>T</kbd> törlés. Még <b>${left}</b> van hátra.`;
   } else if (current.mode === "fix") {
     h.className = "fixhint"; h.innerHTML = `A javaslatokkal végeztél. Most jelöld be, <b>ami kimaradt</b>, majd <kbd>Enter</kbd>.`;
   } else {
-    h.className = ""; h.innerHTML = `Jelöld be a listán szereplő <b>összes</b> tárgyat: húzz keretet, majd add meg a nevét. Ha végeztél, <kbd>Enter</kbd>.`;
+    h.className = ""; h.innerHTML = `Jelöld be a listán szereplő <b>összes</b> tárgyat: húzz keretet (vagy kattints két átellenes sarokra), majd add meg a nevét. Ha végeztél, <kbd>Enter</kbd>.`;
   }
   positionReview();
 }
@@ -324,6 +345,7 @@ function tag(b, text, color) {
 function draw() {
   if (!img) return;
   ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  if (feedback) { drawFeedback(); return; }
   const active = activeSuggestion();
   current.suggestions.forEach((s, i) => {
     if (s.state === "deleted") return;
@@ -333,7 +355,7 @@ function draw() {
   for (const b of current.boxes) { boxPath(b, "#2f6fde", 2); tag(b, classLabel(b.label), "#2f6fde"); }
   if (pending) boxPath(pending, "#c0392b", 2, [5, 4]);
   ctx.fillStyle = "#c0392b";
-  if (drag) boxPath(rect(drag.start, drag.end), "#c0392b", 2, [5, 4]);
+  if (drag) { boxPath(rect(drag.start, drag.end), "#c0392b", 2, [5, 4]); if (drag.click) tag({ x0: drag.end.x, y0: drag.end.y }, "Kattints az átellenes sarokra", "#c0392b"); }
   if (cursor && canDraw()) {
     ctx.lineWidth = 1; ctx.setLineDash([4, 4]);
     for (const [color, off] of [["rgba(255,255,255,.9)", 0], ["rgba(0,0,0,.7)", 4]]) {
@@ -346,7 +368,7 @@ function draw() {
 }
 
 function rect(a, b) { return { x0: Math.min(a.x, b.x), y0: Math.min(a.y, b.y), x1: Math.max(a.x, b.x), y1: Math.max(a.y, b.y) }; }
-function canDraw() { return current && !paused && !picker && !(current.mode === "fix" && activeSuggestion() >= 0); }
+function canDraw() { return current && !paused && !picker && !feedback && !(current.mode === "fix" && activeSuggestion() >= 0); }
 
 function noteInput() {
   const t = now();
@@ -361,8 +383,9 @@ function toImage(event) {
 }
 
 canvas.addEventListener("mousedown", event => {
-  if (!current || paused || picker || event.button !== 0) return;
+  if (!current || paused || picker || feedback || event.button !== 0) return;
   event.preventDefault();
+  if (drag && drag.click) { drag.end = toImage(event); finishDrag("click"); return; }
   if (current.mode === "fix" && activeSuggestion() >= 0) { toast("Előbb ellenőrizd a sárga javaslatokat (J, C vagy T)."); return; }
   const p = toImage(event);
   drag = { start: p, end: p, t_start: now() }; draw();
@@ -371,16 +394,24 @@ canvas.addEventListener("mousemove", event => { if (!drag && current) { cursor =
 canvas.addEventListener("mouseleave", () => { cursor = null; if (current && !drag) draw(); });
 window.addEventListener("mousemove", event => { if (drag) { drag.end = toImage(event); cursor = drag.end; draw(); } });
 window.addEventListener("mouseup", event => {
-  if (!drag || event.button !== 0) return;
+  if (!drag || drag.click || event.button !== 0) return;
   drag.end = toImage(event);
-  const box = { ...rect(drag.start, drag.end), t_start: drag.t_start, t_geometry: now(), corners: [[+drag.start.x.toFixed(1), +drag.start.y.toFixed(1)], [+drag.end.x.toFixed(1), +drag.end.y.toFixed(1)]] };
+  if (Math.abs(drag.end.x - drag.start.x) * scale < 4 && Math.abs(drag.end.y - drag.start.y) * scale < 4) {
+    drag.click = true; draw();
+    if (!state.click_told) { state.click_told = true; save(); toast("Most kattints a tárgy átellenes sarkára. Mégse: Esc."); }
+    return;
+  }
+  finishDrag("drag");
+});
+function finishDrag(method) {
+  const box = { ...rect(drag.start, drag.end), method, t_start: drag.t_start, t_geometry: now(), corners: [[+drag.start.x.toFixed(1), +drag.start.y.toFixed(1)], [+drag.end.x.toFixed(1), +drag.end.y.toFixed(1)]] };
   drag = null;
   if ((box.x1 - box.x0) * scale < 4 || (box.y1 - box.y0) * scale < 4) { draw(); return; }
   pending = box; draw();
   const drop = reason => () => { current.discarded.push({ ...box, reason, t_end: now(), query: $("pickerInput").value }); pending = null; draw(); };
   openPicker(box, label => { box.label = label; box.t_label = now(); box.source = "draw"; current.boxes.push(box); current.actions.push({ type: "box" }); pending = null; draw(); },
     drop("cancel"), drop("not_listed"));
-});
+}
 
 function openPicker(box, onPick, onCancel, onSkip) {
   picker = { onPick, onCancel, onSkip, matches: [], choice: 0 };
@@ -451,7 +482,7 @@ function positionReview() {
 }
 
 function review(decision) {
-  if (!current || paused || picker || current.mode !== "fix") return;
+  if (!current || paused || picker || feedback || current.mode !== "fix") return;
   const i = activeSuggestion(); if (i < 0) return;
   const s = current.suggestions[i], t = now();
   if (decision === "relabel") {
@@ -469,7 +500,7 @@ function review(decision) {
 $("revOk").onclick = () => review("accept"); $("revRelabel").onclick = () => review("relabel"); $("revDelete").onclick = () => review("delete");
 
 function undo() {
-  if (!current || paused) return;
+  if (!current || paused || feedback) return;
   if (picker) { pickerClose("cancel"); return; }
   if (drag) { drag = null; draw(); return; }
   const last = current.actions.pop(); if (!last) return;
@@ -479,26 +510,96 @@ function undo() {
   draw(); updateHint();
 }
 
+function finals() {
+  const kept = current.suggestions.filter(x => x.state === "accepted" || x.state === "relabelled")
+    .map(x => ({ x0: x.x0, y0: x.y0, x1: x.x1, y1: x.y1, label: x.state === "relabelled" ? x.new_label : x.label, source: "suggestion" }));
+  return current.boxes.map(b => ({ x0: b.x0, y0: b.y0, x1: b.x1, y1: b.y1, label: b.label, source: "draw" })).concat(kept);
+}
+function iou(a, b) {
+  const w = Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0), h = Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0);
+  if (w <= 0 || h <= 0) return 0;
+  const i = w * h; return i / ((a.x1 - a.x0) * (a.y1 - a.y0) + (b.x1 - b.x0) * (b.y1 - b.y0) - i);
+}
+function compare(found, truth, deleted) {
+  const min = study.feedback_min_side;
+  const T = truth.map(t => ({ ...t, small: t.x1 - t.x0 < min || t.y1 - t.y0 < min, match: -1 }));
+  const F = found.map(f => ({ ...f, match: -1, iou: 0 }));
+  const pair = (sameLabel, threshold) => {
+    const options = [];
+    F.forEach((f, i) => T.forEach((t, j) => { if (f.match < 0 && t.match < 0 && (!sameLabel || f.label === t.label)) { const v = iou(f, t); if (v >= threshold) options.push([v, i, j]); } }));
+    options.sort((a, b) => b[0] - a[0]);
+    for (const [v, i, j] of options) if (F[i].match < 0 && T[j].match < 0) { F[i].match = j; F[i].iou = v; T[j].match = i; }
+  };
+  pair(true, 0.3); pair(false, 0.5);
+  const items = [];
+  for (const f of F) {
+    if (f.match < 0) items.push({ kind: "extra", box: f, text: f.source === "suggestion" ? `Hibás javaslat volt: ${classLabel(f.label)}` : `Itt nincs ilyen tárgy: ${classLabel(f.label)}` });
+    else if (f.label !== T[f.match].label) items.push({ kind: "label", box: f, text: `Rossz címke: ${classLabel(f.label)}, helyesen ${classLabel(T[f.match].label)}` });
+    else if (f.iou < 0.5) items.push({ kind: "loose", box: f, text: `Pontatlan keret: ${classLabel(f.label)}` });
+    else items.push({ kind: "ok", box: f, text: `Jó: ${classLabel(f.label)}` });
+  }
+  for (const t of T) {
+    if (t.match >= 0 || t.small) continue;
+    const wasSuggested = deleted.some(d => d.label === t.label && iou(d, t) >= 0.5);
+    items.push({ kind: "missed", box: t, text: wasSuggested ? `Jó javaslat volt, de törölted: ${classLabel(t.label)}` : `Kihagytad: ${classLabel(t.label)}` });
+  }
+  return items;
+}
+const FEEDBACK_STYLE = { ok: ["#1e8e3e", []], label: ["#d35400", []], loose: ["#d35400", [6, 4]], extra: ["#c0392b", []], missed: ["#c0392b", [6, 4]] };
+function drawFeedback() {
+  for (const item of feedback.items) { const [color, dash] = FEEDBACK_STYLE[item.kind]; boxPath(item.box, color, item.kind === "ok" ? 2 : 3, dash); }
+  for (const kind of ["ok", "label", "loose", "extra", "missed"]) for (const item of feedback.items) if (item.kind === kind) tag(item.box, item.text, FEEDBACK_STYLE[kind][0]);
+}
+function renderFeedbackHint() {
+  const h = $("hint"), bad = feedback.items.filter(i => i.kind !== "ok");
+  const missed = feedback.items.filter(i => i.kind === "missed").length, wrong = bad.length - missed, good = feedback.items.length - bad.length;
+  h.className = "feedback" + (bad.length ? " bad" : "");
+  h.innerHTML = `<div class="fb"><span>${bad.length ? `<b>${good}</b> jó, <b>${missed}</b> kihagyott, <b>${wrong}</b> hibás vagy pontatlan. A piros és narancs keretek mutatják, mit érdemes másképp csinálni.` : "Minden stimmel, ügyes!"}</span>
+    <button id="fbRetry">Újrapróbálom</button><button id="fbGo" class="primary">Tovább (Enter)</button></div>`;
+  $("fbRetry").onclick = retryPractice; $("fbGo").onclick = next;
+}
+function retryPractice() { if (!feedback) return; const attempt = current.attempt + 1; feedback = null; current = null; showImage(steps[state.step], attempt); }
+
 function next() {
   if (!current || paused || picker) return;
+  if (feedback) { if (now() - feedback.shown < 800) return; feedback = null; current = null; state.step++; save(); run(); return; }
   if (now() - current.shown_ms < 1200) return;
   if (current.mode === "fix" && activeSuggestion() >= 0) { toast("Még van ellenőrizetlen javaslat."); return; }
   if (drag) return;
+  if (!finals().length) {
+    const asked = now(), sure = confirm("Nem jelöltél be semmit. Biztosan nincs a képen a listán szereplő tárgy?");
+    current.confirm_ms += now() - asked; lastInput = now();
+    if (!sure) return;
+  }
   current.submit_ms = now();
   const record = { ...current };
   delete record.actions;
   record.suggestions = current.suggestions.map(s => ({ x0: s.x0, y0: s.y0, x1: s.x1, y1: s.y1, label: s.label, score: s.score, state: s.state, new_label: s.new_label }));
+  const truth = study.tasks[current.task].truth;
+  if (current.practice && truth) {
+    const deleted = current.suggestions.filter(x => x.state === "deleted");
+    feedback = { items: compare(finals(), truth, deleted), shown: now() };
+    record.feedback = feedback.items.map(i => ({ kind: i.kind, label: i.box.label }));
+  }
   send(record);
+  if (feedback) { $("nextBtn").textContent = "Tovább (Enter)"; draw(); updateHint(); return; }
   if (!current.practice) state.measured_done++;
   current = null; state.step++; save(); run();
 }
 
-function togglePause() {
-  if (!current) return;
-  paused = !paused; $("pause").style.display = paused ? "flex" : "none";
-  if (paused) pauseStart = now(); else { current.paused_ms += now() - pauseStart; lastInput = now(); }
+function setPause(on, kind) {
+  if (!current || paused === on) return;
+  const was = pauseKind;
+  paused = on; pauseKind = on ? kind : null;
+  $("pause").style.display = on && kind === "pause" ? "flex" : "none";
+  $("help").style.display = on && kind === "help" ? "flex" : "none";
+  if (on) pauseStart = now();
+  else { const spent = now() - pauseStart; current.paused_ms += spent; if (was === "help") current.help_ms += spent; lastInput = now(); }
 }
+function togglePause() { setPause(!paused, "pause"); }
 $("pause").onclick = togglePause;
+$("helpBtn").onclick = () => setPause(true, "help");
+$("helpClose").onclick = () => setPause(false);
 
 function toast(text) { const t = $("toast"); t.textContent = text; t.style.display = "block"; clearTimeout(t.timer); t.timer = setTimeout(() => t.style.display = "none", 2600); }
 
@@ -507,11 +608,14 @@ window.addEventListener("keydown", event => {
   if ($("work").classList.contains("hidden")) return;
   if (picker) { $("pickerInput").focus(); return; }
   const k = event.key.toLowerCase();
+  if (pauseKind === "help") { if (k === "escape" || k === "enter" || k === "?") { event.preventDefault(); setPause(false); } return; }
   if (k === "p") { togglePause(); return; }
+  if (k === "?") { setPause(true, "help"); return; }
   if (paused) return;
   if (k === "enter") { event.preventDefault(); next(); }
   else if (k === "z" || ((event.ctrlKey || event.metaKey) && k === "z")) { event.preventDefault(); undo(); }
   else if (k === "escape") { if (drag) { drag = null; draw(); } }
+  else if (feedback) return;
   else if (k === "j") { event.preventDefault(); review("accept"); }
   else if (k === "c") { event.preventDefault(); review("relabel"); }
   else if (k === "t" || k === "delete" || k === "backspace") { event.preventDefault(); review("delete"); }
