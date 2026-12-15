@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Képjelölési kísérlet – segíts egy MI-kutatásban</title>
-<meta name="description" content="20 perces, névtelen online kísérlet: tárgyak bekeretezése képeken egy mesterséges intelligencia kutatáshoz.">
+<title>Képjelölési kísérlet</title>
+<meta name="description" content="Egy kutatáshoz mérem, mennyi ideig tart kézzel bekeretezni a tárgyakat képeken. Névtelen, kb. 20 perc, számítógépen.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://gubiczam.github.io/jeloles-meres/">
-<meta property="og:title" content="Segíts egy MI-kutatásban – 20 perc képjelölés">
-<meta property="og:description" content="Névtelen online kísérlet: keretezz be tárgyakat képeken, és mérjük, mennyi ideig tart. Számítógépen, egérrel.">
+<meta property="og:title" content="Mennyi ideig tart bekeretezni egy tárgyat egy képen?">
+<meta property="og:description" content="Egy kutatáshoz mérem, mennyi ideig tart kézzel bekeretezni a tárgyakat képeken. Névtelen, kb. 20 perc, számítógépen.">
 <meta property="og:image" content="https://gubiczam.github.io/jeloles-meres/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -22,21 +22,14 @@
   body { font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; color:var(--ink); background:var(--bg); }
   .brand { display:flex; align-items:center; gap:10px; max-width:820px; margin:22px auto 0; padding:0 6px; font-weight:650; color:var(--ink); }
   .brand .logo { width:30px; height:30px; border-radius:8px; background:var(--accent); display:grid; place-items:center; }
-  .brand .sub { font-weight:400; color:var(--muted); margin-left:4px; }
   .card { max-width:820px; margin:14px auto 32px; background:var(--card); padding:30px 36px; border-radius:16px; box-shadow:0 1px 2px rgba(16,24,40,.06), 0 6px 24px rgba(16,24,40,.06); }
   .card h1 { font-size:27px; line-height:1.25; margin:0 0 10px; letter-spacing:-.01em; }
   .card h2 { font-size:21px; margin:4px 0 10px; }
+  .card h3 { font-size:16px; margin:18px 0 6px; }
   .lead { font-size:16.5px; color:#2d3547; margin:0 0 18px; }
   .muted { color:var(--muted); }
   .small { font-size:13px; }
   .warn { background:#fff6e6; border:1px solid #f3cd7f; padding:12px 16px; border-radius:10px; }
-  .steps { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:8px 0 22px; }
-  .step { background:#f6f8fc; border:1px solid var(--line); border-radius:12px; padding:12px 14px; }
-  .step b { display:block; font-size:14.5px; }
-  .step .n { display:inline-grid; place-items:center; width:22px; height:22px; border-radius:50%; background:var(--accent); color:#fff; font-size:12px; font-weight:700; margin-bottom:6px; }
-  .facts { list-style:none; padding:0; margin:0 0 20px; display:grid; grid-template-columns:1fr 1fr; gap:8px 22px; }
-  .facts li { padding-left:26px; position:relative; }
-  .facts li::before { content:"✓"; position:absolute; left:0; top:0; color:var(--ok); font-weight:700; }
   .q { margin:14px 0; }
   .q .qt { font-weight:600; margin-bottom:6px; }
   .chips { display:flex; gap:8px; flex-wrap:wrap; }
@@ -96,41 +89,32 @@
   .demo { display:flex; gap:18px; align-items:flex-start; margin:12px 0; }
   .demo svg { flex:none; border:1px solid var(--line); border-radius:8px; background:#fbfbfd; }
   ul.plain li { margin:5px 0; }
-  @media (max-width:700px) { .steps, .facts { grid-template-columns:1fr; } .card { padding:22px 20px; } .brand .sub { display:none; } }
+  @media (max-width:700px) { .card { padding:22px 20px; } }
 </style>
 </head>
 <body>
 
-<div class="brand" id="brand"><span class="logo"><svg width="18" height="18" viewBox="0 0 18 18"><rect x="2" y="3" width="14" height="12" rx="1" fill="none" stroke="#fff" stroke-width="2.2"/></svg></span>Képjelölési kísérlet <span class="sub">· egyetemi MI-kutatás (TDK)</span></div>
+<div class="brand" id="brand"><span class="logo"><svg width="18" height="18" viewBox="0 0 18 18"><rect x="2" y="3" width="14" height="12" rx="1" fill="none" stroke="#fff" stroke-width="2.2"/></svg></span>Képjelölési kísérlet</div>
 
 <section id="mobile" class="card hidden">
-  <h1>Ezt számítógépen kell megnyitni 💻</h1>
+  <h1>Ezt számítógépen kell megnyitni</h1>
   <p class="lead">A kísérletben egérrel kell kereteket húzni a képeken, ezért telefonon és tableten nem működik.</p>
-  <p>Nyisd meg ugyanezt a linket egy laptopon vagy asztali gépen. Másold ki, és küldd el magadnak (pl. Messengeren vagy e-mailben):</p>
+  <p>Nyisd meg ugyanezt a linket laptopon vagy asztali gépen. Ha kimásolod, el tudod küldeni magadnak Messengeren vagy e-mailben.</p>
   <p><button id="copyLink" class="primary big">Link másolása</button></p>
   <p class="muted small" id="linkText"></p>
 </section>
 
 <section id="welcome" class="card">
-  <h1>Segíts egy mesterséges intelligencia kutatásban – 20 perc képjelölés</h1>
-  <p class="lead">A mesterséges intelligencia emberek által bekeretezett képekből tanulja meg felismerni a tárgyakat. Ez a munka drága és lassú, ezért azt kutatom, hogyan lehet a legjobban beosztani. Ehhez kell tudnom, <b>mennyi ideig tart valójában</b> egy embernek bejelölni egy tárgyat – ebben segíthetsz.</p>
-  <div class="steps">
-    <div class="step"><span class="n">1</span><b>Rövid bevezető</b><span class="muted">2 perc, gyakorlóképekkel</span></div>
-    <div class="step"><span class="n">2</span><b>Képek jelölése</b><span class="muted">kb. 20 perc, a saját tempódban</span></div>
-    <div class="step"><span class="n">3</span><b>Kész</b><span class="muted">bármikor abbahagyhatod</span></div>
-  </div>
-  <ul class="facts">
-    <li><b>Névtelen:</b> nincs név, e-mail vagy IP-cím</li>
-    <li><b>Számítógép és egér</b> kell (touchpad is jó)</li>
-    <li><b>Minden kész kép számít,</b> akkor is, ha hamarabb abbahagyod</li>
-    <li><b>Nem verseny:</b> a természetes tempód érdekel</li>
-  </ul>
+  <h1>Mennyi ideig tart bekeretezni egy tárgyat egy képen?</h1>
+  <p class="lead">Szia! A mesterséges intelligenciát kutatom. Az objektumfelismerő programok olyan képekből tanulnak, amelyeken emberek kézzel bekeretezték a tárgyakat. Ez a munka lassú és drága, ezért azt vizsgálom, hogyan lehet a legjobban beosztani. Ehhez meg kell mérnem, valójában mennyi ideig tart.</p>
+  <p>Kb. 20 percet kérek, de bármikor abbahagyhatod, és minden befejezett kép számít. Számítógép kell egérrel (touchpad is jó), telefonon nem működik. Nem kell sietni, a természetes tempód érdekel.</p>
+  <p>A kísérlet névtelen. Nem kérek nevet vagy e-mail-címet, és IP-címet sem tárolok. Csak a jelöléseket, az időpontjukat és az alábbi két választ mentem el.</p>
   <div class="q"><div class="qt">Jelöltél már képeket hasonló célra?</div>
     <div class="chips"><label><input type="radio" name="exp" value="none">Még soha</label><label><input type="radio" name="exp" value="some">Néhányszor</label><label><input type="radio" name="exp" value="lot">Sokszor</label></div></div>
   <div class="q"><div class="qt">Mivel fogsz kattintani?</div>
     <div class="chips"><label><input type="radio" name="dev" value="mouse">Egér</label><label><input type="radio" name="dev" value="touchpad">Touchpad</label><label><input type="radio" name="dev" value="other">Más</label></div></div>
-  <label class="consent"><input type="checkbox" id="consent"><span>Hozzájárulok, hogy a névtelen jelöléseimet és azok időadatait kutatási célra felhasználják. Csak a jelöléseket, az időpontokat és a fenti két választ tároljuk.</span></label>
-  <div class="actions"><button id="startBtn" class="primary big" disabled>Kezdjük</button><span id="resumeBox" class="hidden"><button id="resumeBtn">Folytatom, ahol abbahagytam</button></span></div>
+  <label class="consent"><input type="checkbox" id="consent"><span>Hozzájárulok, hogy a névtelen jelöléseimet és az időadataikat kutatási célra felhasználd.</span></label>
+  <div class="actions"><button id="startBtn" class="primary big" disabled>Kezdés</button><span id="resumeBox" class="hidden"><button id="resumeBtn">Folytatom, ahol abbahagytam</button></span></div>
 </section>
 <footer class="credits muted small" id="credits">A képek a COCO adathalmazból származnak (Flickr, Creative Commons licencek). A gépi javaslatokat az OWLv2 modell készítette.</footer>
 
@@ -139,7 +123,7 @@
 <section id="work" class="hidden">
   <header>
     <span id="modeTag" class="mode draw">Rajzolás</span>
-    <span class="stat">Kép: <b id="pos">–</b></span>
+    <span class="stat">Kép: <b id="pos">0</b></span>
     <span class="stat">Eltelt: <b id="elapsed">0</b> / <span id="target">20</span> perc</span>
     <div id="progress" title="20 perc"><div id="bar"></div></div>
     <span class="spacer"></span>
@@ -154,7 +138,7 @@
       <canvas id="canvas"></canvas>
       <div id="picker"><div class="ph">Mi ez a tárgy?</div><input id="pickerInput" autocomplete="off" spellcheck="false" placeholder="Kezdd el gépelni (pl. szék, cica)…"><ul id="pickerList"></ul>
         <div id="pickerEmpty" class="hidden">Nincs ilyen a 80 tárgytípus között. Ami nincs a listán, azt nem kell bejelölni.</div>
-        <div class="pf"><button id="skipBtn">Nincs a listán – kihagyom</button><button id="cancelBtn">Mégse (Esc)</button></div></div>
+        <div class="pf"><button id="skipBtn">Nincs a listán, kihagyom</button><button id="cancelBtn">Mégse (Esc)</button></div></div>
       <div id="review"><span>Javaslat:</span><span class="lbl" id="reviewLabel"></span>
         <button id="revOk">Jó (J)</button><button id="revRelabel">Címke (C)</button><button id="revDelete">Törlés (T)</button></div>
     </div></div>
@@ -163,7 +147,7 @@
 </section>
 
 <section id="done" class="card hidden"></section>
-<div id="pause"><div>Szünet ⏸</div><div style="font-size:15px">A kép el van rejtve, az idő nem megy. Folytatás: <kbd>P</kbd> vagy kattintás.</div></div>
+<div id="pause"><div>Szünet</div><div style="font-size:15px">A kép el van rejtve, az idő nem megy. Folytatás: <kbd>P</kbd> vagy kattintás.</div></div>
 <div id="toast"></div>
 
 <script>
@@ -190,10 +174,8 @@ function buildSteps() {
   const measured = shuffle(study.tasks.map((t, i) => t.practice ? -1 : i).filter(i => i >= 0), rand);
   const first = state.number % 2 === 0 ? "draw" : "fix", second = first === "draw" ? "fix" : "draw";
   const out = [];
-  for (const mode of [first, second]) {
-    out.push({ intro: mode });
-    study.practice_files[mode].forEach(f => out.push({ task: byFile[f], mode, practice: true }));
-  }
+  out.push({ intro: "practice" });
+  for (const mode of ["draw", "fix"]) study.practice_files[mode].forEach(f => out.push({ task: byFile[f], mode, practice: true }));
   out.push({ intro: "measured" });
   measured.forEach((i, n) => out.push({ task: i, mode: Math.floor(n / study.block_images) % 2 === 0 ? first : second, practice: false }));
   return out;
@@ -245,27 +227,28 @@ function screenTo(name) {
 function showIntro(kind) {
   screenTo("intro");
   const el = $("intro");
-  const number = steps.filter(s => s.intro === "draw" || s.intro === "fix").findIndex(s => s.intro === kind) + 1;
-  const drawDemo = `<div class="demo"><svg width="200" height="140" viewBox="0 0 200 140"><defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#c0392b"/></marker></defs>
-    <ellipse cx="100" cy="78" rx="62" ry="40" fill="#cfd8e8"/><rect x="38" y="38" width="124" height="80" fill="none" stroke="#2f6fde" stroke-width="2"/>
-    <circle cx="38" cy="38" r="5" fill="#c0392b"/><circle cx="162" cy="118" r="5" fill="#c0392b"/><path d="M48 44 L150 110" stroke="#c0392b" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr)"/>
-    <text x="38" y="28" font-size="11" text-anchor="middle" fill="#1d2433">lenyomod</text><text x="162" y="134" font-size="11" text-anchor="middle" fill="#1d2433">elengeded</text></svg>
-    <div><b>Húzd ki a keretet</b>, mint egy rajzprogramban: nyomd le az egeret a tárgy egyik sarkánál, húzd át az átellenes sarokig, és engedd el. A keret <b>szorosan</b> fogja közre a tárgyat: ne lógjon le róla nagyon, és ne vágjon bele. A szaggatott célkereszt segít pontosan kezdeni.</div></div>`;
-  const label = `<p>Elengedés után megjelenik egy kereső: <b>kezdd el gépelni a tárgy nevét</b> (pl. „szé” → szék), és nyomj <kbd>Enter</kbd>-t. A nyilakkal is választhatsz. Ha elrontottad, a <kbd>Z</kbd> visszavonja az utolsó keretet, és újrahúzhatod.</p>`;
-  const what = `<p><b>Mit kell bejelölni?</b> Minden olyan tárgyat, ami a képernyő jobb oldalán látható 80-as listán szerepel (ember, autó, szék, bögre, könyv…), akkor is, ha kicsi vagy részben takarva van. Ha egy képen 30 ember van, mind a 30-at. Ez a lista a legismertebb nemzetközi képadatbázis (COCO) tárgytípusa: a mesterséges intelligencia ezeket tanulja felismerni.</p>
-    <p class="warn">Ami <b>nincs a listán</b> (pl. fa, ház, ablak, lámpa, cipő), azt hagyd ki. Ha mégis kihúztál egy ilyen keretet, a keresőben válaszd: <b>„Nincs a listán – kihagyom”</b>.</p>`;
-  if (kind === "draw") {
-    el.innerHTML = `<h2>${number}. feladattípus: rajzolás</h2>${what}${drawDemo}${label}<p>Ha mindent bejelöltél, nyomj <kbd>Enter</kbd>-t (vagy a „Kész, következő” gombot). Előbb két gyakorlókép jön, ezeket nem mérjük.</p><p><button class="primary" id="go">Gyakorlás indítása</button></p>`;
-  } else if (kind === "fix") {
-    el.innerHTML = `<h2>${number}. feladattípus: javítás</h2><p>Itt egy gép már tett <b>javaslatokat</b> (sárga keretek). Ezeket egyenként végignézed:</p>
-      <p class="warn"><b>Figyelem: a gép gyakran téved, a javaslatoknak nagyjából a fele hibás.</b> Rossz helyen van, rossz a neve, csak a tárgy egy részét fogja közre, vagy ugyanazt a tárgyat másodszor jelöli. Csak azt fogadd el, amit te magad is pontosan így jelöltél volna.</p>
-      <ul class="plain"><li><kbd>J</kbd> — <b>jó</b>: a keret szorosan, egyetlen tárgyat fog közre, és a neve is helyes.</li>
-      <li><kbd>C</kbd> — <b>rossz a címke</b>: a keret jó, de a név nem; kiválasztod a helyeset.</li>
-      <li><kbd>T</kbd> — <b>törlés</b>: nincs ott ilyen tárgy, a keret nagyon pontatlan, vagy ugyanazt a tárgyat már egy másik keret jelöli.</li></ul>
-      <p>Miután minden javaslatot elbíráltál, <b>rajzold be, ami kimaradt</b>, ugyanúgy, mint a rajzolásnál (kihúzás + név). Ha kész vagy, <kbd>Enter</kbd>.</p>${what}<p>Két gyakorlókép jön.</p><p><button class="primary" id="go">Gyakorlás indítása</button></p>`;
+  if (kind === "practice") {
+    el.innerHTML = `<h2>Gyakorlás</h2>
+      <p>Előbb két gyakorlókép jön, ezeket még nem mérem.</p>
+      <h3>Mit kell bejelölni?</h3>
+      <p>Minden tárgyat, ami a jobb oldali listán szerepel (ember, autó, szék, bögre, könyv stb.), akkor is, ha kicsi, vagy részben takarja valami. Ha egy képen 30 ember van, mind a 30-at. A lista a legismertebb nemzetközi képadatbázis (COCO) 80 tárgytípusa, ezeket tanulják felismerni a programok.</p>
+      <p class="warn">Ami nincs a listán (pl. fa, ház, ablak, lámpa, cipő), azt hagyd ki. Ha mégis kihúztál rá egy keretet, a keresőben nyomd meg a „Nincs a listán, kihagyom” gombot.</p>
+      <h3>Hogyan?</h3>
+      <div class="demo"><svg width="200" height="140" viewBox="0 0 200 140"><defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#c0392b"/></marker></defs>
+        <ellipse cx="100" cy="78" rx="62" ry="40" fill="#cfd8e8"/><rect x="38" y="38" width="124" height="80" fill="none" stroke="#2f6fde" stroke-width="2"/>
+        <circle cx="38" cy="38" r="5" fill="#c0392b"/><circle cx="162" cy="118" r="5" fill="#c0392b"/><path d="M48 44 L150 110" stroke="#c0392b" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+        <text x="38" y="28" font-size="11" text-anchor="middle" fill="#1d2433">lenyomod</text><text x="162" y="134" font-size="11" text-anchor="middle" fill="#1d2433">elengeded</text></svg>
+        <div>Nyomd le az egeret a tárgy egyik sarkánál, húzd át az átellenes sarokig, és engedd el. A keret szorosan fogja közre a tárgyat, ne lógjon le róla nagyon, és ne vágjon bele. Ezután megjelenik egy kereső: kezdd el gépelni a tárgy nevét (pl. „szé”, és már ott is a szék), majd <kbd>Enter</kbd>. Magyarul és angolul is kereshetsz. Ha elrontottad, a <kbd>Z</kbd> visszavonja.</div></div>
+      <p>A képek egy részén a gép már javasolt kereteket (sárga). Ezeket egyenként elbírálod, mielőtt a hiányzókat berajzolod:</p>
+      <ul class="plain"><li><kbd>J</kbd> <b>jó:</b> a keret szorosan egy tárgyat fog közre, és a neve is helyes.</li>
+      <li><kbd>C</kbd> <b>rossz a címke:</b> a keret jó, de a név nem, ezért kiválasztod a helyeset.</li>
+      <li><kbd>T</kbd> <b>törlés:</b> nincs ott ilyen tárgy, a keret nagyon pontatlan, vagy ugyanazt a tárgyat már egy másik keret jelöli.</li></ul>
+      <p class="warn">A gép gyakran téved, a javaslatainak kb. a fele hibás. Csak azt fogadd el, amit te magad is pontosan így jelöltél volna.</p>
+      <p>Ha egy képen mindent bejelöltél, nyomj <kbd>Enter</kbd>-t, vagy kattints a „Kész, következő” gombra.</p>
+      <p><button class="primary" id="go">Gyakorlás indítása</button></p>`;
   } else {
-    el.innerHTML = `<h2>Kezdődik a mérés</h2><p>A gyakorlásnak vége. Mostantól minden képet mérünk. A két feladattípus néhány képenként váltakozik; a fejléc mindig mutatja, éppen melyik jön.</p>
-      <p>Kb. <b>${study.target_minutes} percet</b> kérünk, utána szólunk, de nyugodtan folytathatod tovább is. A <b>Befejezem</b> gombbal bármikor kiléphetsz.</p><p><button class="primary" id="go">Indulás</button></p>`;
+    el.innerHTML = `<h2>Kezdődik a mérés</h2><p>Mostantól minden képet mérek. Néhány képenként váltakozik, hogy van-e gépi javaslat, a fejléc mindig mutatja.</p>
+      <p>Kb. <b>${study.target_minutes} percet</b> kérek, utána szólok, de folytathatod tovább is. A <b>Befejezem</b> gombbal bármikor kiléphetsz.</p><p><button class="primary" id="go">Indulás</button></p>`;
     if (!state.measured_started) { state.measured_started = Date.now(); save(); }
   }
   $("go").onclick = () => { state.step++; save(); run(); };
@@ -299,8 +282,8 @@ function showImage(step) {
     current.actions = [];
     drag = null; pending = null; closePicker(); lastInput = t;
     const measuredIndex = steps.slice(0, state.step + 1).filter(s => s.task !== undefined && !s.practice).length;
-    const total = steps.filter(s => s.task !== undefined && !s.practice).length;
-    $("pos").textContent = step.practice ? "gyakorlás" : `${measuredIndex} / ${total}`;
+    const practiceIndex = steps.slice(0, state.step + 1).filter(s => s.practice).length;
+    $("pos").textContent = step.practice ? `gyakorlás ${practiceIndex} / 2` : measuredIndex;
     $("modeTag").textContent = step.mode === "draw" ? "Rajzolás" : "Javítás";
     $("modeTag").className = "mode " + step.mode;
     draw(); updateHint(); preload();
@@ -319,7 +302,7 @@ function updateHint() {
   const h = $("hint");
   if (current.mode === "fix" && activeSuggestion() >= 0) {
     const left = current.suggestions.filter(s => s.state === "pending").length;
-    h.className = "fixhint"; h.innerHTML = `Bíráld el a kiemelt sárga javaslatot (a gép gyakran téved!): <kbd>J</kbd> jó, <kbd>C</kbd> rossz címke, <kbd>T</kbd> törlés. Hátravan: <b>${left}</b>.`;
+    h.className = "fixhint"; h.innerHTML = `Bíráld el a kiemelt sárga javaslatot (a gép gyakran téved): <kbd>J</kbd> jó, <kbd>C</kbd> rossz címke, <kbd>T</kbd> törlés. Hátravan: <b>${left}</b>.`;
   } else if (current.mode === "fix") {
     h.className = "fixhint"; h.innerHTML = `Javaslatok elbírálva. Most <b>húzd ki, ami kimaradt</b> (keret + név), majd <kbd>Enter</kbd>.`;
   } else {
@@ -549,11 +532,11 @@ function finish(all) {
   current = null; save();
   screenTo("done");
   const el = $("done");
-  el.innerHTML = `<h1>Köszönöm szépen! 🙏</h1><p class="lead"><b>${state.measured_done}</b> képet jelöltél be. Ez közvetlenül bekerül a kutatásba, és nagyon sokat segít.</p>
+  el.innerHTML = `<h1>Köszönöm!</h1><p class="lead"><b>${state.measured_done}</b> képet jelöltél be, ez sokat segít a kutatásomban.</p>
     <p class="muted" id="syncState"></p>
-    <p>Ha van ismerősöd, akinek 20 perce van rá, oszd meg vele is – minden újabb ember pontosabbá teszi a mérést.</p>
+    <p>Ha van ismerősöd, akinek van rá 20 perce, megköszönöm, ha neki is elküldöd.</p>
     <div class="actions"><button id="share" class="primary">Link megosztása</button><button id="again">Folytatnám még</button><button id="dl">Adataim letöltése (JSON)</button></div>`;
-  const sync = () => { $("syncState").textContent = !ENDPOINT ? "Tesztmód: az adatok csak ebben a böngészőben vannak." : state.queue.length ? `Még ${state.queue.length} adatcsomag küldésre vár… kérlek, még ne zárd be az oldalt.` : "✓ Minden adat elküldve. Bezárhatod az oldalt."; };
+  const sync = () => { $("syncState").textContent = !ENDPOINT ? "Tesztmód: az adatok csak ebben a böngészőben vannak." : state.queue.length ? `Még ${state.queue.length} adatcsomag küldésre vár… kérlek, még ne zárd be az oldalt.` : "Minden adat elküldve, bezárhatod az oldalt."; };
   sync(); const timer = setInterval(() => { if (!$("syncState")) clearInterval(timer); else sync(); }, 1000);
   $("share").onclick = shareLink;
   $("again").onclick = () => { state.finished = false; save(); run(); };
@@ -565,7 +548,7 @@ setInterval(() => {
   const minutes = (Date.now() - state.measured_started) / 60000;
   $("elapsed").textContent = Math.floor(minutes);
   $("bar").style.width = Math.min(100, 100 * minutes / study.target_minutes) + "%";
-  if (minutes >= study.target_minutes && !state.target_told && current) { state.target_told = true; save(); toast(`Megvan a ${study.target_minutes} perc – köszönöm! Folytathatod, vagy a „Befejezem” gombbal kiléphetsz.`); }
+  if (minutes >= study.target_minutes && !state.target_told && current) { state.target_told = true; save(); toast(`Letelt a ${study.target_minutes} perc, köszönöm! Folytathatod, vagy a „Befejezem” gombbal kiléphetsz.`); }
 }, 3000);
 
 function readyCheck() { $("startBtn").disabled = !(study && $("consent").checked && document.querySelector("input[name=exp]:checked") && document.querySelector("input[name=dev]:checked")); }

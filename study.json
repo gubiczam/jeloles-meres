@@ -664,12 +664,10 @@
   "idle_seconds": 30,
   "practice_files": {
     "draw": [
-      "001.jpg",
-      "002.jpg"
+      "001.jpg"
     ],
     "fix": [
-      "005.jpg",
-      "003.jpg"
+      "005.jpg"
     ]
   },
   "target_minutes": 20,
