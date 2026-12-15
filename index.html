@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Objektumjelölési időmérés</title>
+<script src="config.js"></script>
+<style>
+  :root { --ink:#1d2433; --muted:#5f6779; --line:#d9dde6; --accent:#2f6fde; --ok:#1e8e3e; --bad:#c0392b; --sug:#f2a900; --bg:#f4f5f8; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; }
+  body { font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:var(--bg); }
+  .card { max-width:760px; margin:32px auto; background:#fff; padding:26px 30px; border-radius:12px; box-shadow:0 1px 4px rgba(0,0,0,.1); }
+  .card h1 { font-size:24px; margin:0 0 6px; }
+  .card h2 { font-size:19px; margin:18px 0 6px; }
+  .muted { color:var(--muted); }
+  .warn { background:#fff4e5; border:1px solid #f5c26b; padding:10px 14px; border-radius:8px; }
+  fieldset { border:1px solid var(--line); border-radius:8px; margin:12px 0; padding:8px 14px; }
+  legend { padding:0 6px; color:var(--muted); }
+  label.opt { margin-right:16px; white-space:nowrap; }
+  button { font:inherit; padding:7px 14px; border:1px solid var(--line); border-radius:7px; background:#fff; cursor:pointer; color:var(--ink); }
+  button:hover { border-color:#aeb5c4; }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+  button:disabled { opacity:.45; cursor:default; }
+  kbd { border:1px solid var(--line); border-bottom-width:2px; border-radius:4px; padding:0 6px; font-size:13px; background:#fafafa; font-family:inherit; }
+  header { display:flex; gap:14px; align-items:center; padding:8px 14px; background:#fff; border-bottom:1px solid var(--line); flex-wrap:wrap; min-height:52px; }
+  header .mode { font-weight:600; padding:3px 10px; border-radius:20px; color:#fff; }
+  header .mode.draw { background:var(--accent); }
+  header .mode.fix { background:#b7791f; }
+  header .stat { color:var(--muted); font-variant-numeric:tabular-nums; }
+  header .stat b { color:var(--ink); }
+  header .spacer { flex:1; }
+  #hint { padding:6px 14px; background:#eef3fd; border-bottom:1px solid var(--line); font-size:14px; min-height:34px; }
+  #hint.fixhint { background:#fdf6e7; }
+  #layout { display:flex; }
+  #stageWrap { flex:1; display:flex; justify-content:center; padding:10px; }
+  #stage { position:relative; }
+  canvas { display:block; background:#fff; box-shadow:0 1px 4px rgba(0,0,0,.15); cursor:crosshair; }
+  #side { width:250px; background:#fff; border-left:1px solid var(--line); padding:10px 12px; font-size:13px; overflow:auto; }
+  #side h3 { font-size:13px; margin:10px 0 4px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+  #side ul { list-style:none; margin:0; padding:0; columns:2; column-gap:10px; }
+  #side li { break-inside:avoid; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #picker { position:absolute; display:none; z-index:5; background:#fff; border:2px solid var(--accent); border-radius:8px; padding:6px; width:240px; box-shadow:0 4px 14px rgba(0,0,0,.2); }
+  #picker input { width:100%; font:inherit; padding:5px 7px; border:1px solid var(--line); border-radius:5px; }
+  #picker ul { list-style:none; margin:4px 0 0; padding:0; max-height:220px; overflow:auto; }
+  #picker li { padding:3px 7px; border-radius:4px; cursor:pointer; }
+  #picker li .en { color:var(--muted); font-size:12px; margin-left:6px; }
+  #picker li.on { background:#e5edff; }
+  #review { position:absolute; display:none; z-index:4; background:#fff; border:2px solid var(--sug); border-radius:8px; padding:6px; box-shadow:0 4px 14px rgba(0,0,0,.2); white-space:nowrap; }
+  #review .lbl { font-weight:600; margin:0 6px 0 2px; }
+  #review button { padding:4px 9px; margin-left:4px; }
+  #pause { position:fixed; inset:0; background:rgba(29,36,51,.94); color:#fff; display:none; align-items:center; justify-content:center; flex-direction:column; gap:14px; font-size:22px; z-index:20; }
+  #toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:var(--ink); color:#fff; padding:10px 18px; border-radius:8px; display:none; z-index:30; }
+  .hidden { display:none !important; }
+  .demo { display:flex; gap:18px; align-items:flex-start; margin:10px 0; }
+  .demo svg { flex:none; border:1px solid var(--line); border-radius:6px; background:#fbfbfd; }
+  ol li, ul.plain li { margin:4px 0; }
+</style>
+</head>
+<body>
+
+<section id="welcome" class="card">
+  <h1>Mennyi idő bejelölni egy tárgyat egy képen?</h1>
+  <p>Egy egyetemi kutatáshoz (TDK, mesterséges intelligencia, objektumfelismerés) mérjük, mennyi ideig tart egy embernek képeken bekeretezni a tárgyakat. A mesterséges intelligencia ilyen kézzel jelölt képekből tanul, és mi azt kutatjuk, hogyan lehet ezt a drága emberi munkát a legjobban beosztani.</p>
+  <ul class="plain">
+    <li><b>Kb. 20 percet kérünk,</b> de bármikor abbahagyhatod; minden kész kép számít.</li>
+    <li><b>Számítógép és egér kell</b> (touchpad is jó, telefon nem).</li>
+    <li><b>Névtelen:</b> nem kérünk nevet, e-mailt, és IP-címet sem tárolunk. Csak a jelöléseidet, azok időpontjait, és az alábbi két választ mentjük.</li>
+    <li>Nem verseny: dolgozz a természetes tempódban, de figyelmesen. Ha meg kell állnod, nyomd meg a <kbd>P</kbd> gombot (szünet).</li>
+  </ul>
+  <div id="touchWarn" class="warn hidden">Úgy tűnik, érintőképernyős eszközt használsz. Kérlek, nyisd meg az oldalt számítógépen.</div>
+  <fieldset><legend>Jelöltél már képeket hasonló célra?</legend>
+    <label class="opt"><input type="radio" name="exp" value="none"> Még soha</label>
+    <label class="opt"><input type="radio" name="exp" value="some"> Néhányszor</label>
+    <label class="opt"><input type="radio" name="exp" value="lot"> Sokszor</label>
+  </fieldset>
+  <fieldset><legend>Mivel fogsz kattintani?</legend>
+    <label class="opt"><input type="radio" name="dev" value="mouse"> Egér</label>
+    <label class="opt"><input type="radio" name="dev" value="touchpad"> Touchpad</label>
+    <label class="opt"><input type="radio" name="dev" value="other"> Más</label>
+  </fieldset>
+  <p><label><input type="checkbox" id="consent"> Elolvastam, és hozzájárulok, hogy a névtelen jelöléseimet kutatási célra felhasználják.</label></p>
+  <p class="muted" style="font-size:13px">A képek a COCO adathalmazból származnak (Flickr, Creative Commons licencek). A gépi javaslatokat az OWLv2 modell adta.</p>
+  <p><button id="startBtn" class="primary" disabled>Kezdjük</button> <span id="resumeBox" class="hidden"> &nbsp; <button id="resumeBtn">Folytatom, ahol abbahagytam</button></span></p>
+</section>
+
+<section id="intro" class="card hidden"></section>
+
+<section id="work" class="hidden">
+  <header>
+    <span id="modeTag" class="mode draw">Rajzolás</span>
+    <span class="stat">Kép: <b id="pos">–</b></span>
+    <span class="stat">Eltelt: <b id="elapsed">0</b> perc</span>
+    <span class="spacer"></span>
+    <button id="undoBtn" title="Z">Visszavonás (Z)</button>
+    <button id="pauseBtn" title="P">Szünet (P)</button>
+    <button id="nextBtn" class="primary" title="Enter">Kész, következő (Enter)</button>
+    <button id="finishBtn">Befejezem</button>
+  </header>
+  <div id="hint"></div>
+  <div id="layout">
+    <div id="stageWrap"><div id="stage">
+      <canvas id="canvas"></canvas>
+      <div id="picker"><input id="pickerInput" autocomplete="off" placeholder="Kezdd el gépelni…"><ul id="pickerList"></ul></div>
+      <div id="review"><span>Javaslat:</span><span class="lbl" id="reviewLabel"></span>
+        <button id="revOk">Jó (J)</button><button id="revRelabel">Címke (C)</button><button id="revDelete">Törlés (T)</button></div>
+    </div></div>
+    <aside id="side"><b>A 80 tárgytípus</b><div class="muted">Ezeket kell bejelölni, mást nem.</div><div id="classList"></div></aside>
+  </div>
+</section>
+
+<section id="done" class="card hidden"></section>
+<div id="pause"><div>Szünet</div><div style="font-size:15px">A kép el van rejtve. Folytatás: <kbd>P</kbd> vagy kattintás.</div></div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+const STORE = "owod_timing_v2";
+const $ = id => document.getElementById(id);
+const canvas = $("canvas"), ctx = canvas.getContext("2d");
+const ENDPOINT = (window.TIMING_ENDPOINT || "").trim();
+let study = null, state = null, steps = [], current = null, img = null, scale = 1;
+let drag = null, cursor = null, pending = null, picker = null, paused = false, pauseStart = 0, lastInput = 0, tick = null;
+
+const now = () => performance.now();
+const fold = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const save = () => localStorage.setItem(STORE, JSON.stringify(state));
+const load = () => { try { return JSON.parse(localStorage.getItem(STORE)); } catch { return null; } };
+
+function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function shuffle(list, rand) { const a = list.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function uuid() { return (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); }
+
+function buildSteps() {
+  const rand = mulberry32(state.number);
+  const byFile = Object.fromEntries(study.tasks.map((t, i) => [t.file, i]));
+  const measured = shuffle(study.tasks.map((t, i) => t.practice ? -1 : i).filter(i => i >= 0), rand);
+  const first = state.number % 2 === 0 ? "draw" : "fix", second = first === "draw" ? "fix" : "draw";
+  const out = [];
+  for (const mode of [first, second]) {
+    out.push({ intro: mode });
+    study.practice_files[mode].forEach(f => out.push({ task: byFile[f], mode, practice: true }));
+  }
+  out.push({ intro: "measured" });
+  measured.forEach((i, n) => out.push({ task: i, mode: Math.floor(n / study.block_images) % 2 === 0 ? first : second, practice: false }));
+  return out;
+}
+
+function send(record) {
+  state.queue.push(record); state.archive.push(record); save(); flush();
+}
+let flushing = false;
+async function flush() {
+  if (!ENDPOINT || flushing || !state.queue.length) return;
+  flushing = true;
+  try {
+    while (state.queue.length) {
+      await fetch(ENDPOINT, { method: "POST", mode: "no-cors", keepalive: true, headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(state.queue[0]) });
+      state.queue.shift(); save();
+    }
+  } catch (e) { setTimeout(() => { flushing = false; flush(); }, 5000); return; }
+  flushing = false;
+}
+
+function base(kind) {
+  return { v: 2, kind, participant: state.participant, number: state.number, sent_at: new Date().toISOString() };
+}
+
+function classLabel(i) { return study.classes[i].hu; }
+
+function renderClassList() {
+  const known = study.classes.slice(0, 40), later = study.classes.slice(40);
+  const box = $("classList"); box.textContent = "";
+  for (const [title, group] of [["Közlekedés, állatok, bútor…", known], ["Sport, étel, eszközök…", later]]) {
+    const h = document.createElement("h3"); h.textContent = title; box.appendChild(h);
+    const ul = document.createElement("ul");
+    group.slice().sort((a, b) => a.hu.localeCompare(b.hu, "hu")).forEach(c => { const li = document.createElement("li"); li.textContent = c.hu; ul.appendChild(li); });
+    box.appendChild(ul);
+  }
+}
+
+function showIntro(kind) {
+  ["welcome", "work", "done"].forEach(id => $(id).classList.add("hidden"));
+  const el = $("intro"); el.classList.remove("hidden");
+  const number = steps.filter(s => s.intro === "draw" || s.intro === "fix").findIndex(s => s.intro === kind) + 1;
+  const drawDemo = `<div class="demo"><svg width="200" height="140" viewBox="0 0 200 140"><defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#c0392b"/></marker></defs>
+    <ellipse cx="100" cy="78" rx="62" ry="40" fill="#cfd8e8"/><rect x="38" y="38" width="124" height="80" fill="none" stroke="#2f6fde" stroke-width="2"/>
+    <circle cx="38" cy="38" r="5" fill="#c0392b"/><circle cx="162" cy="118" r="5" fill="#c0392b"/><path d="M48 44 L150 110" stroke="#c0392b" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+    <text x="38" y="28" font-size="11" text-anchor="middle" fill="#1d2433">lenyomod</text><text x="162" y="134" font-size="11" text-anchor="middle" fill="#1d2433">elengeded</text></svg>
+    <div><b>Húzd ki a keretet</b>, mint egy rajzprogramban: nyomd le az egeret a tárgy egyik sarkánál, húzd át az átellenes sarokig, és engedd el. A keret <b>szorosan</b> fogja közre a tárgyat: ne lógjon le róla nagyon, és ne vágjon bele. A szaggatott célkereszt segít pontosan kezdeni.</div></div>`;
+  const label = `<p>Elengedés után megjelenik egy kereső: <b>kezdd el gépelni a tárgy nevét</b> (pl. „szé” → szék), és nyomj <kbd>Enter</kbd>-t. A nyilakkal is választhatsz. Ha elrontottad, a <kbd>Z</kbd> visszavonja az utolsó keretet, és újrahúzhatod.</p>`;
+  const what = `<p><b>Mit kell bejelölni?</b> Minden olyan tárgyat, ami a jobb oldali 80-as listán szerepel (ember, autó, szék, bögre, könyv…), akkor is, ha kicsi vagy részben takarva van. Ami nincs a listán (pl. fa, ház, ablak), azt hagyd ki. Ha egy képen 30 ember van, mind a 30-at jelöld be.</p>`;
+  if (kind === "draw") {
+    el.innerHTML = `<h2>${number}. feladattípus: rajzolás</h2>${what}${drawDemo}${label}<p>Ha mindent bejelöltél, nyomj <kbd>Enter</kbd>-t (vagy a „Kész, következő” gombot). Előbb két gyakorlókép jön, ezeket nem mérjük.</p><p><button class="primary" id="go">Gyakorlás indítása</button></p>`;
+  } else if (kind === "fix") {
+    el.innerHTML = `<h2>${number}. feladattípus: javítás</h2><p>Itt egy gép már tett <b>javaslatokat</b> (sárga keretek). Ezeket egyenként végignézed:</p>
+      <ul class="plain"><li><kbd>J</kbd> — <b>jó</b>: a keret nagyjából pontosan egy tárgyat fog közre, és a neve is helyes.</li>
+      <li><kbd>C</kbd> — <b>rossz a címke</b>: a keret jó, de a név nem; kiválasztod a helyeset.</li>
+      <li><kbd>T</kbd> — <b>törlés</b>: nincs ott ilyen tárgy, a keret nagyon pontatlan, vagy ugyanazt a tárgyat már egy másik keret jelöli.</li></ul>
+      <p>Miután minden javaslatot elbíráltál, <b>rajzold be, ami kimaradt</b>, ugyanúgy, mint a rajzolásnál (kihúzás + név). Ha kész vagy, <kbd>Enter</kbd>.</p>${what}<p>Két gyakorlókép jön.</p><p><button class="primary" id="go">Gyakorlás indítása</button></p>`;
+  } else {
+    el.innerHTML = `<h2>Kezdődik a mérés</h2><p>A gyakorlásnak vége. Mostantól minden képet mérünk. A két feladattípus néhány képenként váltakozik; a fejléc mindig mutatja, éppen melyik jön.</p>
+      <p>Kb. <b>${study.target_minutes} percet</b> kérünk, utána szólunk, de nyugodtan folytathatod tovább is. A <b>Befejezem</b> gombbal bármikor kiléphetsz.</p><p><button class="primary" id="go">Indulás</button></p>`;
+    if (!state.measured_started) { state.measured_started = Date.now(); save(); }
+  }
+  $("go").onclick = () => { state.step++; save(); run(); };
+}
+
+function run() {
+  if (state.step >= steps.length) { finish(true); return; }
+  const step = steps[state.step];
+  if (step.intro) { showIntro(step.intro); return; }
+  ["welcome", "intro", "done"].forEach(id => $(id).classList.add("hidden"));
+  $("work").classList.remove("hidden");
+  showImage(step);
+}
+
+function fit() {
+  const header = document.querySelector("header").offsetHeight + $("hint").offsetHeight;
+  const maxW = window.innerWidth - $("side").offsetWidth - 24, maxH = window.innerHeight - header - 22;
+  scale = Math.min(maxW / img.naturalWidth, maxH / img.naturalHeight, 1.6);
+  canvas.width = Math.round(img.naturalWidth * scale); canvas.height = Math.round(img.naturalHeight * scale);
+}
+
+function showImage(step) {
+  const task = study.tasks[step.task];
+  const im = new Image();
+  im.onload = () => {
+    img = im; fit();
+    const t = now();
+    current = { ...base("image"), step: state.step, seq: state.step, task: step.task, file: task.file, image_id: task.image_id, mode: step.mode, practice: step.practice,
+      width: task.width, height: task.height, display_scale: scale, viewport: [window.innerWidth, window.innerHeight],
+      shown_ms: t, submit_ms: null, paused_ms: 0, gaps_ms: [], undos: 0, boxes: [], reviews: [],
+      suggestions: step.mode === "fix" ? task.suggestions.map(s => ({ ...s, state: "pending" })) : [] };
+    current.actions = [];
+    drag = null; pending = null; closePicker(); lastInput = t;
+    const measuredIndex = steps.slice(0, state.step + 1).filter(s => s.task !== undefined && !s.practice).length;
+    const total = steps.filter(s => s.task !== undefined && !s.practice).length;
+    $("pos").textContent = step.practice ? "gyakorlás" : `${measuredIndex} / ${total}`;
+    $("modeTag").textContent = step.mode === "draw" ? "Rajzolás" : "Javítás";
+    $("modeTag").className = "mode " + step.mode;
+    draw(); updateHint(); preload();
+  };
+  im.src = "images/" + task.file;
+}
+
+function preload() {
+  const next = steps.slice(state.step + 1).find(s => s.task !== undefined);
+  if (next) { const p = new Image(); p.src = "images/" + study.tasks[next.task].file; }
+}
+
+function activeSuggestion() { return current && current.suggestions.findIndex(s => s.state === "pending"); }
+
+function updateHint() {
+  const h = $("hint");
+  if (current.mode === "fix" && activeSuggestion() >= 0) {
+    const left = current.suggestions.filter(s => s.state === "pending").length;
+    h.className = "fixhint"; h.innerHTML = `Bíráld el a kiemelt sárga javaslatot: <kbd>J</kbd> jó, <kbd>C</kbd> rossz címke, <kbd>T</kbd> törlés. Hátravan: <b>${left}</b>.`;
+  } else if (current.mode === "fix") {
+    h.className = "fixhint"; h.innerHTML = `Javaslatok elbírálva. Most <b>húzd ki, ami kimaradt</b> (keret + név), majd <kbd>Enter</kbd>.`;
+  } else {
+    h.className = ""; h.innerHTML = `Jelöld be a listán szereplő <b>összes</b> tárgyat: húzd ki a keretet, majd add meg a nevét. Ha kész, <kbd>Enter</kbd>.`;
+  }
+  positionReview();
+}
+
+function boxPath(b, color, width, dash) {
+  ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash || []);
+  ctx.strokeRect(b.x0 * scale, b.y0 * scale, (b.x1 - b.x0) * scale, (b.y1 - b.y0) * scale); ctx.setLineDash([]);
+}
+function tag(b, text, color) {
+  ctx.font = "12px -apple-system,Segoe UI,sans-serif";
+  const w = ctx.measureText(text).width + 8, x = b.x0 * scale, y = Math.max(b.y0 * scale - 16, 0);
+  ctx.fillStyle = color; ctx.fillRect(x, y, w, 16); ctx.fillStyle = "#fff"; ctx.fillText(text, x + 4, y + 12);
+}
+
+function draw() {
+  if (!img) return;
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  const active = activeSuggestion();
+  current.suggestions.forEach((s, i) => {
+    if (s.state === "deleted") return;
+    if (s.state === "pending") { boxPath(s, "#f2a900", i === active ? 3.5 : 1.5, i === active ? [] : [6, 4]); if (i === active) tag(s, classLabel(s.label), "#b7791f"); }
+    else { const lab = s.state === "relabelled" ? s.new_label : s.label; boxPath(s, "#1e8e3e", 2); tag(s, classLabel(lab), "#1e8e3e"); }
+  });
+  for (const b of current.boxes) { boxPath(b, "#2f6fde", 2); tag(b, classLabel(b.label), "#2f6fde"); }
+  if (pending) boxPath(pending, "#c0392b", 2, [5, 4]);
+  ctx.fillStyle = "#c0392b";
+  if (drag) boxPath(rect(drag.start, drag.end), "#c0392b", 2, [5, 4]);
+  if (cursor && canDraw()) {
+    ctx.lineWidth = 1; ctx.setLineDash([4, 4]);
+    for (const [color, off] of [["rgba(255,255,255,.9)", 0], ["rgba(0,0,0,.7)", 4]]) {
+      ctx.strokeStyle = color; ctx.lineDashOffset = off; ctx.beginPath();
+      ctx.moveTo(0, cursor.y * scale + .5); ctx.lineTo(canvas.width, cursor.y * scale + .5);
+      ctx.moveTo(cursor.x * scale + .5, 0); ctx.lineTo(cursor.x * scale + .5, canvas.height); ctx.stroke();
+    }
+    ctx.setLineDash([]); ctx.lineDashOffset = 0;
+  }
+}
+
+function rect(a, b) { return { x0: Math.min(a.x, b.x), y0: Math.min(a.y, b.y), x1: Math.max(a.x, b.x), y1: Math.max(a.y, b.y) }; }
+function canDraw() { return current && !paused && !picker && !(current.mode === "fix" && activeSuggestion() >= 0); }
+
+function noteInput() {
+  const t = now();
+  if (current && !paused) { const gap = t - lastInput; if (gap >= study.idle_seconds * 1000) current.gaps_ms.push(Math.round(gap)); }
+  lastInput = t;
+}
+["mousemove", "mousedown", "keydown", "wheel"].forEach(ev => window.addEventListener(ev, noteInput, { capture: true, passive: true }));
+
+function toImage(event) {
+  const r = canvas.getBoundingClientRect(), w = canvas.width / scale, h = canvas.height / scale;
+  return { x: Math.min(Math.max((event.clientX - r.left) / scale, 0), w), y: Math.min(Math.max((event.clientY - r.top) / scale, 0), h) };
+}
+
+canvas.addEventListener("mousedown", event => {
+  if (!current || paused || picker || event.button !== 0) return;
+  event.preventDefault();
+  if (current.mode === "fix" && activeSuggestion() >= 0) { toast("Előbb bíráld el a sárga javaslatokat (J / C / T)."); return; }
+  const p = toImage(event);
+  drag = { start: p, end: p, t_start: now() }; draw();
+});
+canvas.addEventListener("mousemove", event => { if (!drag && current) { cursor = toImage(event); draw(); } });
+canvas.addEventListener("mouseleave", () => { cursor = null; if (current && !drag) draw(); });
+window.addEventListener("mousemove", event => { if (drag) { drag.end = toImage(event); cursor = drag.end; draw(); } });
+window.addEventListener("mouseup", event => {
+  if (!drag || event.button !== 0) return;
+  drag.end = toImage(event);
+  const box = { ...rect(drag.start, drag.end), t_start: drag.t_start, t_geometry: now(), corners: [[+drag.start.x.toFixed(1), +drag.start.y.toFixed(1)], [+drag.end.x.toFixed(1), +drag.end.y.toFixed(1)]] };
+  drag = null;
+  if ((box.x1 - box.x0) * scale < 4 || (box.y1 - box.y0) * scale < 4) { draw(); return; }
+  pending = box; draw();
+  openPicker(box, label => { box.label = label; box.t_label = now(); box.source = "draw"; current.boxes.push(box); current.actions.push({ type: "box" }); pending = null; draw(); },
+    () => { pending = null; draw(); });
+});
+
+function openPicker(box, onPick, onCancel) {
+  picker = { onPick, onCancel, matches: [], choice: 0 };
+  const el = $("picker");
+  let x = box.x1 * scale + 10;
+  if (x + 250 > canvas.width) x = box.x0 * scale - 260;
+  if (x < 0) x = Math.min(box.x1 * scale + 10, canvas.width - 250);
+  const y = Math.min(Math.max(box.y0 * scale, 0), canvas.height - 260);
+  el.style.left = Math.max(x, 0) + "px"; el.style.top = Math.max(y, 0) + "px"; el.style.display = "block";
+  $("pickerInput").value = ""; filterPicker(); $("pickerInput").focus();
+}
+function closePicker() { picker = null; $("picker").style.display = "none"; }
+function filterPicker() {
+  const q = fold($("pickerInput").value.trim());
+  const scored = study.classes.map((c, i) => {
+    const hu = fold(c.hu), en = fold(c.en);
+    let s = 9;
+    if (!q) s = 5; else if (hu.startsWith(q)) s = 0; else if (hu.split(/[\s/]+/).some(w => w.startsWith(q))) s = 1; else if (en.startsWith(q)) s = 2; else if (hu.includes(q)) s = 3; else if (en.includes(q)) s = 4;
+    return { i, s, hu: c.hu };
+  }).filter(m => m.s < 9).sort((a, b) => a.s - b.s || a.hu.localeCompare(b.hu, "hu"));
+  picker.matches = scored.map(m => m.i); picker.choice = 0; renderPicker();
+}
+function renderPicker() {
+  const ul = $("pickerList"); ul.textContent = "";
+  picker.matches.slice(0, 80).forEach((i, n) => {
+    const li = document.createElement("li"); li.className = n === picker.choice ? "on" : ""; li.dataset.i = i;
+    li.textContent = study.classes[i].hu;
+    if (fold(study.classes[i].en) !== fold(study.classes[i].hu)) { const s = document.createElement("span"); s.className = "en"; s.textContent = study.classes[i].en; li.appendChild(s); }
+    ul.appendChild(li);
+  });
+  const on = ul.children[picker.choice]; if (on) on.scrollIntoView({ block: "nearest" });
+}
+$("pickerInput").addEventListener("input", filterPicker);
+$("pickerInput").addEventListener("keydown", event => {
+  if (!picker) return;
+  event.stopPropagation();
+  if (event.key === "Enter") { event.preventDefault(); if (picker.matches.length) { const p = picker; const i = p.matches[p.choice]; closePicker(); p.onPick(i); updateHint(); } }
+  else if (event.key === "Escape") { const p = picker; closePicker(); p.onCancel(); updateHint(); }
+  else if (event.key === "ArrowDown" || event.key === "ArrowUp") { event.preventDefault(); const n = Math.min(picker.matches.length, 80); if (n) { picker.choice = (picker.choice + (event.key === "ArrowDown" ? 1 : -1) + n) % n; renderPicker(); } }
+});
+$("pickerList").addEventListener("mousedown", event => {
+  const li = event.target.closest("li"); if (!li || !picker) return; event.preventDefault();
+  const p = picker; closePicker(); p.onPick(+li.dataset.i); updateHint();
+});
+
+function positionReview() {
+  const el = $("review"), i = current ? activeSuggestion() : -1;
+  if (!current || current.mode !== "fix" || i < 0 || picker) { el.style.display = "none"; return; }
+  const s = current.suggestions[i];
+  $("reviewLabel").textContent = classLabel(s.label);
+  el.style.display = "block";
+  const w = el.offsetWidth, h = el.offsetHeight;
+  let x = s.x0 * scale, y = s.y1 * scale + 6;
+  if (y + h > canvas.height) y = Math.max(s.y0 * scale - h - 6, 0);
+  el.style.left = Math.max(Math.min(x, canvas.width - w), 0) + "px"; el.style.top = Math.min(y, canvas.height - h) + "px";
+}
+
+function review(decision) {
+  if (!current || paused || picker || current.mode !== "fix") return;
+  const i = activeSuggestion(); if (i < 0) return;
+  const s = current.suggestions[i], t = now();
+  if (decision === "relabel") {
+    $("review").style.display = "none";
+    openPicker(s, label => { s.state = "relabelled"; s.new_label = label; current.reviews.push({ index: i, decision, label: s.label, new_label: label, score: s.score, t_decision: t, t_label: now() }); current.actions.push({ type: "review", index: i }); draw(); updateHint(); },
+      () => { draw(); updateHint(); });
+    return;
+  }
+  s.state = decision === "accept" ? "accepted" : "deleted";
+  current.reviews.push({ index: i, decision, label: s.label, score: s.score, t_decision: t });
+  current.actions.push({ type: "review", index: i });
+  draw(); updateHint();
+}
+$("revOk").onclick = () => review("accept"); $("revRelabel").onclick = () => review("relabel"); $("revDelete").onclick = () => review("delete");
+
+function undo() {
+  if (!current || paused) return;
+  if (picker) { const p = picker; closePicker(); p.onCancel(); updateHint(); return; }
+  if (drag) { drag = null; draw(); return; }
+  const last = current.actions.pop(); if (!last) return;
+  current.undos++;
+  if (last.type === "box") current.boxes.pop();
+  else { const s = current.suggestions[last.index]; s.state = "pending"; delete s.new_label; current.reviews.push({ index: last.index, decision: "undo", t_decision: now() }); }
+  draw(); updateHint();
+}
+
+function next() {
+  if (!current || paused || picker) return;
+  if (now() - current.shown_ms < 1200) return;
+  if (current.mode === "fix" && activeSuggestion() >= 0) { toast("Még van elbíráletlan javaslat."); return; }
+  if (drag) return;
+  current.submit_ms = now();
+  const record = { ...current };
+  delete record.actions;
+  record.suggestions = current.suggestions.map(s => ({ x0: s.x0, y0: s.y0, x1: s.x1, y1: s.y1, label: s.label, score: s.score, state: s.state, new_label: s.new_label }));
+  send(record);
+  if (!current.practice) state.measured_done++;
+  current = null; state.step++; save(); run();
+}
+
+function togglePause() {
+  if (!current) return;
+  paused = !paused; $("pause").style.display = paused ? "flex" : "none";
+  if (paused) pauseStart = now(); else { current.paused_ms += now() - pauseStart; lastInput = now(); }
+}
+$("pause").onclick = togglePause;
+
+function toast(text) { const t = $("toast"); t.textContent = text; t.style.display = "block"; clearTimeout(t.timer); t.timer = setTimeout(() => t.style.display = "none", 2600); }
+
+window.addEventListener("keydown", event => {
+  if (document.activeElement === $("pickerInput")) return;
+  if ($("work").classList.contains("hidden")) return;
+  if (picker) { $("pickerInput").focus(); return; }
+  const k = event.key.toLowerCase();
+  if (k === "p") { togglePause(); return; }
+  if (paused) return;
+  if (k === "enter") { event.preventDefault(); next(); }
+  else if (k === "z" || ((event.ctrlKey || event.metaKey) && k === "z")) { event.preventDefault(); undo(); }
+  else if (k === "escape") { if (drag) { drag = null; draw(); } }
+  else if (k === "j") { event.preventDefault(); review("accept"); }
+  else if (k === "c") { event.preventDefault(); review("relabel"); }
+  else if (k === "t" || k === "delete" || k === "backspace") { event.preventDefault(); review("delete"); }
+});
+$("undoBtn").onclick = undo; $("nextBtn").onclick = next; $("pauseBtn").onclick = togglePause;
+$("finishBtn").onclick = () => { if (confirm("Biztosan befejezed? (Az aktuális, még nem kész kép nem számít.)")) finish(false); };
+window.addEventListener("resize", () => { if (current && img) { fit(); draw(); positionReview(); } });
+
+function finish(all) {
+  if (!state.finished) { state.finished = true; send({ ...base("end"), measured_done: state.measured_done, completed_all: all, minutes: state.measured_started ? (Date.now() - state.measured_started) / 60000 : 0 }); }
+  current = null; save();
+  ["welcome", "intro", "work"].forEach(id => $(id).classList.add("hidden"));
+  const el = $("done"); el.classList.remove("hidden");
+  el.innerHTML = `<h1>Köszönjük!</h1><p><b>${state.measured_done}</b> mért képet jelöltél be. Ez nagyon sokat segít.</p>
+    <p class="muted" id="syncState"></p>
+    <p><button id="again">Mégis folytatnám</button> <button id="dl">Adataim letöltése (JSON)</button></p>`;
+  const sync = () => { $("syncState").textContent = !ENDPOINT ? "Tesztmód: az adatok csak ebben a böngészőben vannak." : state.queue.length ? `Még ${state.queue.length} rekord küldésre vár… ne zárd be az oldalt.` : "Minden adat elküldve. Bezárhatod az oldalt."; };
+  sync(); const timer = setInterval(() => { if (!$("syncState")) clearInterval(timer); else sync(); }, 1000);
+  $("again").onclick = () => { state.finished = false; save(); run(); };
+  $("dl").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(state.archive)], { type: "application/json" })); a.download = `jeloles_${state.participant.slice(0, 8)}.json`; a.click(); };
+}
+
+setInterval(() => {
+  if (!state || !state.measured_started) return;
+  const minutes = Math.floor((Date.now() - state.measured_started) / 60000);
+  $("elapsed").textContent = minutes;
+  if (minutes >= study.target_minutes && !state.target_told && current) { state.target_told = true; save(); toast(`Elérted a ${study.target_minutes} percet. Köszönjük! Folytathatod, vagy a „Befejezem” gombbal kiléphetsz.`); }
+}, 5000);
+
+function readyCheck() { $("startBtn").disabled = !(study && $("consent").checked && document.querySelector("input[name=exp]:checked") && document.querySelector("input[name=dev]:checked")); }
+document.querySelectorAll("#welcome input").forEach(i => i.addEventListener("change", readyCheck));
+
+$("startBtn").onclick = () => {
+  state = { participant: uuid(), number: crypto.getRandomValues(new Uint32Array(1))[0], experience: document.querySelector("input[name=exp]:checked").value,
+    device: document.querySelector("input[name=dev]:checked").value, started: new Date().toISOString(), step: 0, measured_done: 0, queue: [], archive: [] };
+  steps = buildSteps(); save();
+  send({ ...base("start"), experience: state.experience, device: state.device, user_agent: navigator.userAgent, screen: [screen.width, screen.height], dpr: window.devicePixelRatio, language: navigator.language });
+  run();
+};
+$("resumeBtn").onclick = () => { state = load(); state.finished = false; steps = buildSteps(); save(); flush(); run(); };
+
+fetch("study.json").then(r => r.json()).then(data => {
+  study = data; renderClassList(); readyCheck();
+  if (matchMedia("(pointer: coarse)").matches && !matchMedia("(any-pointer: fine)").matches) $("touchWarn").classList.remove("hidden");
+  const previous = load();
+  if (previous && previous.participant && !previous.finished) $("resumeBox").classList.remove("hidden");
+  if (previous && previous.queue && previous.queue.length) { state = previous; flush(); }
+}).catch(() => { $("welcome").innerHTML = "<h1>Hiba</h1><p>Nem sikerült betölteni a feladatot. Próbáld újratölteni az oldalt.</p>"; });
+</script>
+</body>
+</html>
