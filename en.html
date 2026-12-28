@@ -318,14 +318,19 @@ function preload() {
 
 function activeSuggestion() { return current && current.suggestions.findIndex(s => s.state === "pending"); }
 
+const tiny = t => Math.min(t.x1 - t.x0, t.y1 - t.y0) < study.feedback_min_side;
+
 function updateHint() {
-  const h = $("hint");
+  const h = $("hint"), truth = current.practice && study.tasks[current.task].truth;
   if (feedback) { renderFeedbackHint(); positionReview(); return; }
   if (current.mode === "fix" && activeSuggestion() >= 0) {
     const left = current.suggestions.filter(s => s.state === "pending").length;
     h.className = "fixhint"; h.innerHTML = `Check the highlighted yellow suggestion: <kbd>G</kbd> good, <kbd>L</kbd> wrong label, <kbd>D</kbd> delete. <b>${left}</b> left.`;
   } else if (current.mode === "fix") {
     h.className = "fixhint"; h.innerHTML = `You are done with the suggestions. Now label <b>what is missing</b>, then press <kbd>Enter</kbd>.`;
+  } else if (truth) {
+    const wanted = truth.filter(t => !tiny(t));
+    h.className = ""; h.innerHTML = `On this practice image you only need to label <b>${wanted.length} objects</b>: <b>${wanted.map(t => classLabel(t.label)).join(", ")}</b>. Nothing else here is on the list. Draw a box (or click two opposite corners), then give its name. When you are done, press <kbd>Enter</kbd>.`;
   } else {
     h.className = ""; h.innerHTML = `Label <b>every</b> object that is on the list: draw a box (or click two opposite corners), then give its name. When you are done, press <kbd>Enter</kbd>.`;
   }
@@ -521,8 +526,7 @@ function iou(a, b) {
   const i = w * h; return i / ((a.x1 - a.x0) * (a.y1 - a.y0) + (b.x1 - b.x0) * (b.y1 - b.y0) - i);
 }
 function compare(found, truth, deleted) {
-  const min = study.feedback_min_side;
-  const T = truth.map(t => ({ ...t, small: t.x1 - t.x0 < min || t.y1 - t.y0 < min, match: -1 }));
+  const T = truth.map(t => ({ ...t, small: tiny(t), match: -1 }));
   const F = found.map(f => ({ ...f, match: -1, iou: 0 }));
   const pair = (sameLabel, threshold) => {
     const options = [];
