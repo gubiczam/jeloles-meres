@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Image annotation timing study</title>
+<meta name="description" content="A short online experiment for my object detection research. Anonymous, about 20 minutes, needs a computer.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://gubiczam.github.io/jeloles-meres/en.html">
+<meta property="og:title" content="How long does it take to label an object in an image?">
+<meta property="og:description" content="A short online experiment for my object detection research. Anonymous, about 20 minutes, needs a computer.">
+<meta property="og:image" content="https://gubiczam.github.io/jeloles-meres/og_en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f6fde'/%3E%3Crect x='7' y='8' width='18' height='15' rx='1.5' fill='none' stroke='white' stroke-width='2.6'/%3E%3C/svg%3E">
+<script src="config.js"></script>
+<style>
+  :root { --ink:#1b2232; --muted:#5d6577; --line:#dfe3ea; --accent:#2f6fde; --accent2:#1f57b8; --ok:#1e8e3e; --bad:#c0392b; --sug:#f2a900; --bg:#f3f5f9; --card:#fff; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; }
+  body { font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; color:var(--ink); background:var(--bg); }
+  .brand { display:flex; align-items:center; gap:10px; max-width:820px; margin:22px auto 0; padding:0 6px; font-weight:650; color:var(--ink); }
+  .brand .logo { width:30px; height:30px; border-radius:8px; background:var(--accent); display:grid; place-items:center; }
+  .card { max-width:820px; margin:14px auto 32px; background:var(--card); padding:30px 36px; border-radius:16px; box-shadow:0 1px 2px rgba(16,24,40,.06), 0 6px 24px rgba(16,24,40,.06); }
+  .card h1 { font-size:27px; line-height:1.25; margin:0 0 10px; letter-spacing:-.01em; }
+  .card h2 { font-size:21px; margin:4px 0 10px; }
+  .card h3 { font-size:16px; margin:18px 0 6px; }
+  .lead { font-size:16.5px; color:#2d3547; margin:0 0 18px; }
+  .muted { color:var(--muted); }
+  .small { font-size:13px; }
+  .warn { background:#fff6e6; border:1px solid #f3cd7f; padding:12px 16px; border-radius:10px; }
+  .q { margin:14px 0; }
+  .q .qt { font-weight:600; margin-bottom:6px; }
+  .chips { display:flex; gap:8px; flex-wrap:wrap; }
+  .chips label { border:1px solid var(--line); border-radius:999px; padding:6px 14px; cursor:pointer; user-select:none; background:#fff; }
+  .chips input { position:absolute; opacity:0; pointer-events:none; }
+  .chips label:has(input:checked) { border-color:var(--accent); background:#eaf1ff; color:var(--accent2); font-weight:600; }
+  .consent { display:flex; gap:10px; align-items:flex-start; margin:18px 0 6px; }
+  .consent input { margin-top:4px; width:17px; height:17px; }
+  .actions { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:16px; }
+  button { font:inherit; padding:8px 15px; border:1px solid var(--line); border-radius:9px; background:#fff; cursor:pointer; color:var(--ink); }
+  button:hover { border-color:#b4bccb; }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); font-weight:600; }
+  button.primary:hover { background:var(--accent2); }
+  button.big { padding:11px 22px; font-size:16px; }
+  button:disabled { opacity:.45; cursor:default; }
+  kbd { border:1px solid var(--line); border-bottom-width:2px; border-radius:5px; padding:0 6px; font-size:13px; background:#fafbfc; font-family:inherit; }
+  footer.credits { max-width:820px; margin:0 auto 30px; padding:0 6px; }
+  header { display:flex; gap:14px; align-items:center; padding:8px 14px; background:#fff; border-bottom:1px solid var(--line); flex-wrap:wrap; min-height:54px; }
+  header .mode { font-weight:650; padding:4px 12px; border-radius:20px; color:#fff; }
+  header .mode.draw { background:var(--accent); }
+  header .mode.fix { background:#b7791f; }
+  header .stat { color:var(--muted); font-variant-numeric:tabular-nums; }
+  header .stat b { color:var(--ink); }
+  header .spacer { flex:1; }
+  #progress { width:120px; height:6px; background:#e7eaf0; border-radius:4px; overflow:hidden; }
+  #bar { height:100%; width:0; background:var(--ok); transition:width .5s; }
+  #hint { padding:7px 14px; background:#eef3fd; border-bottom:1px solid var(--line); font-size:14px; min-height:36px; }
+  #hint.fixhint { background:#fdf6e7; }
+  #layout { display:flex; }
+  #stageWrap { flex:1; display:flex; justify-content:center; padding:10px; }
+  #stage { position:relative; }
+  canvas { display:block; background:#fff; box-shadow:0 1px 4px rgba(0,0,0,.15); cursor:crosshair; border-radius:2px; }
+  #side { width:270px; background:#fff; border-left:1px solid var(--line); padding:12px 14px; font-size:13px; overflow:auto; }
+  #side .title { font-weight:650; font-size:14px; }
+  #side h3 { font-size:11.5px; margin:12px 0 3px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
+  #side ul { list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:3px; }
+  #side li { padding:1px 7px; border-radius:6px; background:#f3f5f9; white-space:nowrap; }
+  body.picking #side li { cursor:pointer; background:#eaf1ff; }
+  body.picking #side li:hover { background:var(--accent); color:#fff; }
+  #picker { position:absolute; display:none; z-index:5; background:#fff; border:2px solid var(--accent); border-radius:12px; padding:8px; width:270px; box-shadow:0 8px 24px rgba(16,24,40,.22); }
+  #picker .ph { font-weight:650; font-size:13px; margin:0 2px 6px; }
+  #picker input { width:100%; font:inherit; padding:7px 9px; border:1px solid var(--line); border-radius:8px; }
+  #picker ul { list-style:none; margin:6px 0 0; padding:0; max-height:200px; overflow:auto; }
+  #picker li { padding:4px 8px; border-radius:6px; cursor:pointer; }
+  #picker li .en { color:var(--muted); font-size:12px; margin-left:6px; }
+  #picker li.on { background:#e5edff; }
+  #pickerEmpty { font-size:13px; color:#7a4b00; background:#fff6e6; border-radius:8px; padding:7px 9px; margin-top:6px; }
+  #picker .pf { display:flex; gap:6px; margin-top:8px; border-top:1px solid var(--line); padding-top:8px; }
+  #picker .pf button { padding:5px 9px; font-size:13px; }
+  #skipBtn { flex:1; }
+  #review { position:absolute; display:none; z-index:4; background:#fff; border:2px solid var(--sug); border-radius:10px; padding:6px; box-shadow:0 6px 18px rgba(16,24,40,.2); white-space:nowrap; }
+  #review .lbl { font-weight:650; margin:0 6px 0 2px; }
+  #review button { padding:4px 10px; margin-left:4px; }
+  #pause { position:fixed; inset:0; background:rgba(27,34,50,.94); color:#fff; display:none; align-items:center; justify-content:center; flex-direction:column; gap:14px; font-size:22px; z-index:20; cursor:pointer; }
+  #toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:var(--ink); color:#fff; padding:11px 20px; border-radius:10px; display:none; z-index:30; max-width:90vw; }
+  #help { position:fixed; inset:0; background:rgba(27,34,50,.94); display:none; align-items:center; justify-content:center; z-index:20; }
+  #help .card { margin:0; max-width:620px; max-height:90vh; overflow:auto; }
+  #help ul { padding-left:20px; }
+  #help li { margin:6px 0; }
+  #hint .fb { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  #hint.feedback { background:#eef8f0; }
+  #hint.feedback.bad { background:#fff6e6; }
+  .hidden { display:none !important; }
+  .demo { display:flex; gap:18px; align-items:flex-start; margin:12px 0; }
+  .demo svg { flex:none; border:1px solid var(--line); border-radius:8px; background:#fbfbfd; }
+  ul.plain li { margin:5px 0; }
+  @media (max-width:700px) { .card { padding:22px 20px; } }
+</style>
+</head>
+<body>
+
+<div class="brand" id="brand"><span class="logo"><svg width="18" height="18" viewBox="0 0 18 18"><rect x="2" y="3" width="14" height="12" rx="1" fill="none" stroke="#fff" stroke-width="2.2"/></svg></span>Image annotation timing study</div>
+
+<section id="mobile" class="card hidden">
+  <h1>Please open this on a computer</h1>
+  <p class="lead">You will draw boxes on images with a mouse, so this does not work on phones and tablets.</p>
+  <p>Open this link on a laptop or desktop computer. You can copy it and send it to yourself in a message or an e-mail.</p>
+  <p><button id="copyLink" class="primary big">Copy link</button></p>
+  <p class="muted small" id="linkText"></p>
+</section>
+
+<section id="welcome" class="card">
+  <h1>How long does it take to label an object in an image?</h1>
+  <p class="lead">I am a university student working on object detection: systems that learn to find objects in images and draw a box around them. These models learn from images annotated by hand, and annotation takes a lot of time and money. I study how to spend this effort in the most efficient way. For this I need to know how long it takes a person to label an object.</p>
+  <p>It takes about 20 minutes, but you can stop at any time: every finished image counts. You need a computer and a mouse (a touchpad works too); it does not work on a phone. There is no need to hurry, your own pace is what matters.</p>
+  <p>The study is anonymous. I do not ask for your name or e-mail address, and I do not store IP addresses. I save your boxes and labels, their timing, your answers to the two questions below, and basic technical data (browser, screen size, browser language).</p>
+  <div class="q"><div class="qt">Have you labelled objects in images before?</div>
+    <div class="chips"><label><input type="radio" name="exp" value="none">Never</label><label><input type="radio" name="exp" value="some">A few times</label><label><input type="radio" name="exp" value="lot">Regularly</label></div></div>
+  <div class="q"><div class="qt">What will you use?</div>
+    <div class="chips"><label><input type="radio" name="dev" value="mouse">Mouse</label><label><input type="radio" name="dev" value="touchpad">Touchpad</label><label><input type="radio" name="dev" value="other">Something else</label></div></div>
+  <label class="consent"><input type="checkbox" id="consent"><span>I agree that my anonymously recorded annotations may be used for research.</span></label>
+  <div class="actions"><button id="startBtn" class="primary big" disabled>Start</button><span id="resumeBox" class="hidden"><button id="resumeBtn">Continue where I left off</button></span></div>
+</section>
+<footer class="credits muted small" id="credits">The images come from the COCO dataset (Flickr, Creative Commons licences). The model suggestions were made by the OWLv2 open-vocabulary detector.</footer>
+
+<section id="intro" class="card hidden"></section>
+
+<section id="work" class="hidden">
+  <header>
+    <span id="modeTag" class="mode draw">Manual labelling</span>
+    <span class="stat"><b id="pos"></b></span>
+    <span class="stat">Elapsed: <b id="elapsed">0</b> / <span id="target">20</span> min</span>
+    <div id="progress" title="20 min"><div id="bar"></div></div>
+    <span class="spacer"></span>
+    <button id="undoBtn" title="Z">Undo (Z)</button>
+    <button id="helpBtn" title="?">Help</button>
+    <button id="pauseBtn" title="P">Pause (P)</button>
+    <button id="nextBtn" class="primary" title="Enter">Done, next (Enter)</button>
+    <button id="finishBtn">Finish</button>
+  </header>
+  <div id="hint"></div>
+  <div id="layout">
+    <div id="stageWrap"><div id="stage">
+      <canvas id="canvas"></canvas>
+      <div id="picker"><div class="ph">What is this object?</div><input id="pickerInput" autocomplete="off" spellcheck="false" placeholder="Start typing, e.g. chair, cat…"><ul id="pickerList"></ul>
+        <div id="pickerEmpty" class="hidden">This is not one of the 80 categories, so it does not need a box.</div>
+        <div class="pf"><button id="skipBtn">Not on the list, skip</button><button id="cancelBtn">Cancel (Esc)</button></div></div>
+      <div id="review"><span>Suggestion:</span><span class="lbl" id="reviewLabel"></span>
+        <button id="revOk">Good (G)</button><button id="revRelabel">Label (L)</button><button id="revDelete">Delete (D)</button></div>
+    </div></div>
+    <aside id="side"><div class="title">The 80 categories</div><div class="muted">Label only these. Skip anything that is not on the list (e.g. tree, house, window, lamp, shoe).</div><div id="classList"></div></aside>
+  </div>
+</section>
+
+<section id="done" class="card hidden"></section>
+<div id="pause"><div>Paused</div><div style="font-size:15px">The image is hidden and the clock is stopped. Press <kbd>P</kbd> or click to continue.</div></div>
+<div id="help"><div class="card">
+  <h2>The task in short</h2>
+  <ul>
+    <li>Label <b>every</b> object that is on the list on the right, including small and partly hidden ones.</li>
+    <li><b>Box:</b> drag it with the mouse, or click one corner of the object and then the opposite corner. Then start typing its name and press <kbd>Enter</kbd>.</li>
+    <li>Skip anything that is not on the list (e.g. tree, house, window, lamp, shoe). If you drew a box on it anyway, choose the “Not on the list, skip” button.</li>
+    <li><b>Yellow suggestions:</b> <kbd>G</kbd> good, <kbd>L</kbd> wrong label, <kbd>D</kbd> delete. The model is often wrong, so accept only what you would have labelled the same way yourself.</li>
+    <li><kbd>Z</kbd> or the Undo button takes back a mistake. When you are done with an image: <kbd>Enter</kbd>. Pause: <kbd>P</kbd>. To leave: Finish.</li>
+  </ul>
+  <p class="muted">The clock is stopped while you read this.</p>
+  <p><button id="helpClose" class="primary">Back to the image</button></p>
+</div></div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+const STORE = "owod_timing_v2_en";
+const $ = id => document.getElementById(id);
+const canvas = $("canvas"), ctx = canvas.getContext("2d");
+const ENDPOINT = (window.TIMING_ENDPOINT || "").trim();
+let study = null, state = null, steps = [], current = null, img = null, scale = 1;
+let drag = null, cursor = null, pending = null, picker = null, paused = false, pauseStart = 0, pauseKind = null, lastInput = 0, tick = null, feedback = null;
+
+const now = () => performance.now();
+const fold = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const save = () => localStorage.setItem(STORE, JSON.stringify(state));
+const load = () => { try { return JSON.parse(localStorage.getItem(STORE)); } catch { return null; } };
+
+function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function shuffle(list, rand) { const a = list.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function uuid() { return (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); }
+
+function buildSteps() {
+  const rand = mulberry32(state.number);
+  const byFile = Object.fromEntries(study.tasks.map((t, i) => [t.file, i]));
+  const measured = shuffle(study.tasks.map((t, i) => t.practice ? -1 : i).filter(i => i >= 0), rand);
+  const first = state.number % 2 === 0 ? "draw" : "fix", second = first === "draw" ? "fix" : "draw";
+  const out = [];
+  out.push({ intro: "practice" });
+  for (const mode of ["draw", "fix"]) study.practice_files[mode].forEach(f => out.push({ task: byFile[f], mode, practice: true }));
+  out.push({ intro: "measured" });
+  measured.forEach((i, n) => out.push({ task: i, mode: Math.floor(n / study.block_images) % 2 === 0 ? first : second, practice: false }));
+  return out;
+}
+
+function send(record) {
+  state.queue.push(record); state.archive.push(record); save(); flush();
+}
+let flushing = false;
+async function flush() {
+  if (!ENDPOINT || flushing || !state.queue.length) return;
+  flushing = true;
+  try {
+    while (state.queue.length) {
+      await fetch(ENDPOINT, { method: "POST", mode: "no-cors", keepalive: true, headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(state.queue[0]) });
+      state.queue.shift(); save();
+    }
+  } catch (e) { setTimeout(() => { flushing = false; flush(); }, 5000); return; }
+  flushing = false;
+}
+
+function base(kind) {
+  return { v: 2, page: "en", kind, participant: state.participant, number: state.number, sent_at: new Date().toISOString() };
+}
+
+function classLabel(i) { return study.classes[i].hu; }
+
+function renderClassList() {
+  const box = $("classList"); box.textContent = "";
+  for (const group of study.groups) {
+    const h = document.createElement("h3"); h.textContent = group.name; box.appendChild(h);
+    const ul = document.createElement("ul");
+    group.classes.forEach(i => { const li = document.createElement("li"); li.textContent = study.classes[i].hu; li.dataset.i = i; li.title = study.classes[i].en; ul.appendChild(li); });
+    box.appendChild(ul);
+  }
+}
+$("classList").addEventListener("mousedown", event => {
+  const li = event.target.closest("li"); if (!li || !picker) return; event.preventDefault();
+  const p = picker; closePicker(); p.onPick(+li.dataset.i); updateHint();
+});
+
+function screenTo(name) {
+  ["mobile", "welcome", "intro", "work", "done"].forEach(id => $(id).classList.toggle("hidden", id !== name));
+  $("brand").classList.toggle("hidden", name === "work");
+  $("credits").classList.toggle("hidden", name !== "welcome");
+  window.scrollTo(0, 0);
+}
+
+function showIntro(kind) {
+  screenTo("intro");
+  const el = $("intro");
+  if (kind === "practice") {
+    el.innerHTML = `<h2>The task in short</h2>
+      <p>First you can try it on two practice images, which are not timed. After each one I show you what you got right and what you missed.</p>
+      <h3>What should I label?</h3>
+      <p>Every object that is on the list on the right (person, car, chair, cup, book and so on), even if it is small or partly hidden. If there are 30 people in an image, label all 30. These 80 categories come from COCO, one of the most widely used benchmark datasets in object detection.</p>
+      <p class="warn">Do not label anything that is not on the list (for example tree, house, window, lamp, shoe). If you drew a box on it by accident, choose “Not on the list, skip” in the search box.</p>
+      <h3>How to label</h3>
+      <div class="demo"><svg width="200" height="140" viewBox="0 0 200 140"><defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#c0392b"/></marker></defs>
+        <ellipse cx="100" cy="78" rx="62" ry="40" fill="#cfd8e8"/><rect x="38" y="38" width="124" height="80" fill="none" stroke="#2f6fde" stroke-width="2"/>
+        <circle cx="38" cy="38" r="5" fill="#c0392b"/><circle cx="162" cy="118" r="5" fill="#c0392b"/><path d="M48 44 L150 110" stroke="#c0392b" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+        <text x="38" y="28" font-size="11" text-anchor="middle" fill="#1d2433">press</text><text x="162" y="134" font-size="11" text-anchor="middle" fill="#1d2433">release</text></svg>
+        <div>Press the mouse button at one corner of the object, drag to the opposite corner and release. On a touchpad two clicks work too: click one corner of the object, then the opposite corner. The box should fit the object tightly: it should not extend far beyond it or cut into it. Then a search box appears, where it is enough to start typing the name of the object (after “cha” you already see chair), then <kbd>Enter</kbd>. Common synonyms work too. If you make a mistake, <kbd>Z</kbd> takes it back.</div></div>
+      <p>On some of the images a pretrained model has already suggested boxes (in yellow). You check these one by one before you draw the missing objects:</p>
+      <ul class="plain"><li><kbd>G</kbd> <b>Good:</b> the box fits a single object tightly and the label is right.</li>
+      <li><kbd>L</kbd> <b>Wrong label:</b> the box is good but the name is not, so you pick the right one.</li>
+      <li><kbd>D</kbd> <b>Delete:</b> there is no such object, the box is far off, or another box already marks the same object.</li></ul>
+      <p class="warn">The model is often wrong: about half of its suggestions are mistakes. Accept only what you would have labelled in exactly the same way yourself.</p>
+      <p>When you have labelled everything in an image, press <kbd>Enter</kbd> or click “Done, next”.</p>
+      <p><button class="primary" id="go">Try it</button></p>`;
+  } else {
+    el.innerHTML = `<h2>Ready to start</h2><p>From now on the time of every image is recorded. Every few images the task switches between working with and without model suggestions. The bar at the top always shows which one you are doing.</p>
+      <p>I am asking for about <b>${study.target_minutes} minutes</b>. I will tell you when the time is up, but you are welcome to go on. You can leave at any time with the <b>Finish</b> button.</p><p><button class="primary" id="go">Go</button></p>`;
+    if (!state.measured_started) { state.measured_started = Date.now(); save(); }
+  }
+  $("go").onclick = () => { state.step++; save(); run(); };
+}
+
+function run() {
+  if (state.step >= steps.length) { finish(true); return; }
+  const step = steps[state.step];
+  if (step.intro) { showIntro(step.intro); return; }
+  screenTo("work");
+  showImage(step);
+}
+
+function fit() {
+  const header = document.querySelector("header").offsetHeight + $("hint").offsetHeight;
+  const maxW = window.innerWidth - $("side").offsetWidth - 24, maxH = window.innerHeight - header - 22;
+  scale = Math.min(maxW / img.naturalWidth, maxH / img.naturalHeight, 1.6);
+  canvas.width = Math.round(img.naturalWidth * scale); canvas.height = Math.round(img.naturalHeight * scale);
+}
+
+function showImage(step, attempt = 1) {
+  const task = study.tasks[step.task];
+  const im = new Image();
+  im.onload = () => {
+    img = im; fit();
+    const t = now();
+    current = { ...base("image"), step: state.step, seq: state.step, task: step.task, file: task.file, image_id: task.image_id, mode: step.mode, practice: step.practice,
+      width: task.width, height: task.height, display_scale: scale, viewport: [window.innerWidth, window.innerHeight],
+      shown_ms: t, submit_ms: null, paused_ms: 0, help_ms: 0, confirm_ms: 0, attempt, gaps_ms: [], undos: 0, boxes: [], reviews: [], discarded: [],
+      suggestions: step.mode === "fix" ? task.suggestions.map(s => ({ ...s, state: "pending" })) : [] };
+    current.actions = [];
+    drag = null; pending = null; feedback = null; closePicker(); lastInput = t; $("nextBtn").textContent = "Done, next (Enter)";
+    const measuredIndex = steps.slice(0, state.step + 1).filter(s => s.task !== undefined && !s.practice).length;
+    const practiceIndex = steps.slice(0, state.step + 1).filter(s => s.practice).length;
+    $("pos").textContent = step.practice ? `Practice image ${practiceIndex}/2` : `Image ${measuredIndex}`;
+    $("modeTag").textContent = step.mode === "draw" ? "Manual labelling" : "With model suggestions";
+    $("modeTag").className = "mode " + step.mode;
+    draw(); updateHint(); preload();
+  };
+  im.src = "images/" + task.file;
+}
+
+function preload() {
+  const next = steps.slice(state.step + 1).find(s => s.task !== undefined);
+  if (next) { const p = new Image(); p.src = "images/" + study.tasks[next.task].file; }
+}
+
+function activeSuggestion() { return current && current.suggestions.findIndex(s => s.state === "pending"); }
+
+function updateHint() {
+  const h = $("hint");
+  if (feedback) { renderFeedbackHint(); positionReview(); return; }
+  if (current.mode === "fix" && activeSuggestion() >= 0) {
+    const left = current.suggestions.filter(s => s.state === "pending").length;
+    h.className = "fixhint"; h.innerHTML = `Check the highlighted yellow suggestion: <kbd>G</kbd> good, <kbd>L</kbd> wrong label, <kbd>D</kbd> delete. <b>${left}</b> left.`;
+  } else if (current.mode === "fix") {
+    h.className = "fixhint"; h.innerHTML = `You are done with the suggestions. Now label <b>what is missing</b>, then press <kbd>Enter</kbd>.`;
+  } else {
+    h.className = ""; h.innerHTML = `Label <b>every</b> object that is on the list: draw a box (or click two opposite corners), then give its name. When you are done, press <kbd>Enter</kbd>.`;
+  }
+  positionReview();
+}
+
+function boxPath(b, color, width, dash) {
+  ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash || []);
+  ctx.strokeRect(b.x0 * scale, b.y0 * scale, (b.x1 - b.x0) * scale, (b.y1 - b.y0) * scale); ctx.setLineDash([]);
+}
+function tag(b, text, color) {
+  ctx.font = "12px -apple-system,Segoe UI,sans-serif";
+  const w = ctx.measureText(text).width + 8, x = b.x0 * scale, y = Math.max(b.y0 * scale - 16, 0);
+  ctx.fillStyle = color; ctx.fillRect(x, y, w, 16); ctx.fillStyle = "#fff"; ctx.fillText(text, x + 4, y + 12);
+}
+
+function draw() {
+  if (!img) return;
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  if (feedback) { drawFeedback(); return; }
+  const active = activeSuggestion();
+  current.suggestions.forEach((s, i) => {
+    if (s.state === "deleted") return;
+    if (s.state === "pending") { boxPath(s, "#f2a900", i === active ? 3.5 : 1.5, i === active ? [] : [6, 4]); if (i === active) tag(s, classLabel(s.label), "#b7791f"); }
+    else { const lab = s.state === "relabelled" ? s.new_label : s.label; boxPath(s, "#1e8e3e", 2); tag(s, classLabel(lab), "#1e8e3e"); }
+  });
+  for (const b of current.boxes) { boxPath(b, "#2f6fde", 2); tag(b, classLabel(b.label), "#2f6fde"); }
+  if (pending) boxPath(pending, "#c0392b", 2, [5, 4]);
+  ctx.fillStyle = "#c0392b";
+  if (drag) { boxPath(rect(drag.start, drag.end), "#c0392b", 2, [5, 4]); if (drag.click) tag({ x0: drag.end.x, y0: drag.end.y }, "Click the opposite corner", "#c0392b"); }
+  if (cursor && canDraw()) {
+    ctx.lineWidth = 1; ctx.setLineDash([4, 4]);
+    for (const [color, off] of [["rgba(255,255,255,.9)", 0], ["rgba(0,0,0,.7)", 4]]) {
+      ctx.strokeStyle = color; ctx.lineDashOffset = off; ctx.beginPath();
+      ctx.moveTo(0, cursor.y * scale + .5); ctx.lineTo(canvas.width, cursor.y * scale + .5);
+      ctx.moveTo(cursor.x * scale + .5, 0); ctx.lineTo(cursor.x * scale + .5, canvas.height); ctx.stroke();
+    }
+    ctx.setLineDash([]); ctx.lineDashOffset = 0;
+  }
+}
+
+function rect(a, b) { return { x0: Math.min(a.x, b.x), y0: Math.min(a.y, b.y), x1: Math.max(a.x, b.x), y1: Math.max(a.y, b.y) }; }
+function canDraw() { return current && !paused && !picker && !feedback && !(current.mode === "fix" && activeSuggestion() >= 0); }
+
+function noteInput() {
+  const t = now();
+  if (current && !paused) { const gap = t - lastInput; if (gap >= study.idle_seconds * 1000) current.gaps_ms.push(Math.round(gap)); }
+  lastInput = t;
+}
+["mousemove", "mousedown", "keydown", "wheel"].forEach(ev => window.addEventListener(ev, noteInput, { capture: true, passive: true }));
+
+function toImage(event) {
+  const r = canvas.getBoundingClientRect(), w = canvas.width / scale, h = canvas.height / scale;
+  return { x: Math.min(Math.max((event.clientX - r.left) / scale, 0), w), y: Math.min(Math.max((event.clientY - r.top) / scale, 0), h) };
+}
+
+canvas.addEventListener("mousedown", event => {
+  if (!current || paused || picker || feedback || event.button !== 0) return;
+  event.preventDefault();
+  if (drag && drag.click) { drag.end = toImage(event); finishDrag("click"); return; }
+  if (current.mode === "fix" && activeSuggestion() >= 0) { toast("Check the yellow suggestions first (G, L or D)."); return; }
+  const p = toImage(event);
+  drag = { start: p, end: p, t_start: now() }; draw();
+});
+canvas.addEventListener("mousemove", event => { if (!drag && current) { cursor = toImage(event); draw(); } });
+canvas.addEventListener("mouseleave", () => { cursor = null; if (current && !drag) draw(); });
+window.addEventListener("mousemove", event => { if (drag) { drag.end = toImage(event); cursor = drag.end; draw(); } });
+window.addEventListener("mouseup", event => {
+  if (!drag || drag.click || event.button !== 0) return;
+  drag.end = toImage(event);
+  if (Math.abs(drag.end.x - drag.start.x) * scale < 4 && Math.abs(drag.end.y - drag.start.y) * scale < 4) {
+    drag.click = true; draw();
+    if (!state.click_told) { state.click_told = true; save(); toast("Now click the opposite corner of the object. Cancel: Esc."); }
+    return;
+  }
+  finishDrag("drag");
+});
+function finishDrag(method) {
+  const box = { ...rect(drag.start, drag.end), method, t_start: drag.t_start, t_geometry: now(), corners: [[+drag.start.x.toFixed(1), +drag.start.y.toFixed(1)], [+drag.end.x.toFixed(1), +drag.end.y.toFixed(1)]] };
+  drag = null;
+  if ((box.x1 - box.x0) * scale < 4 || (box.y1 - box.y0) * scale < 4) { draw(); return; }
+  pending = box; draw();
+  const drop = reason => () => { current.discarded.push({ ...box, reason, t_end: now(), query: $("pickerInput").value }); pending = null; draw(); };
+  openPicker(box, label => { box.label = label; box.t_label = now(); box.source = "draw"; current.boxes.push(box); current.actions.push({ type: "box" }); pending = null; draw(); },
+    drop("cancel"), drop("not_listed"));
+}
+
+function openPicker(box, onPick, onCancel, onSkip) {
+  picker = { onPick, onCancel, onSkip, matches: [], choice: 0 };
+  document.body.classList.add("picking");
+  const el = $("picker"), w = 280;
+  let x = box.x1 * scale + 10;
+  if (x + w > canvas.width) x = box.x0 * scale - w - 10;
+  if (x < 0) x = Math.min(box.x1 * scale + 10, canvas.width - w);
+  el.style.display = "block";
+  const y = Math.min(Math.max(box.y0 * scale, 0), canvas.height - el.offsetHeight - 4);
+  el.style.left = Math.max(x, 0) + "px"; el.style.top = Math.max(y, 0) + "px";
+  $("pickerInput").value = ""; filterPicker(); $("pickerInput").focus();
+}
+function closePicker() { picker = null; $("picker").style.display = "none"; document.body.classList.remove("picking"); }
+function filterPicker() {
+  const q = fold($("pickerInput").value.trim());
+  const scored = study.classes.map((c, i) => {
+    const hu = fold(c.hu), en = fold(c.en), syn = c.syn.map(fold);
+    let s = 9;
+    if (!q) s = 5;
+    else if (hu.startsWith(q)) s = 0;
+    else if (hu.split(/[\s/]+/).some(w => w.startsWith(q)) || syn.some(w => w.startsWith(q))) s = 1;
+    else if (en.startsWith(q)) s = 2;
+    else if (hu.includes(q) || syn.some(w => w.includes(q))) s = 3;
+    else if (en.includes(q)) s = 4;
+    return { i, s, hu: c.hu };
+  }).filter(m => m.s < 9).sort((a, b) => a.s - b.s || a.hu.localeCompare(b.hu, "en"));
+  picker.matches = scored.map(m => m.i); picker.choice = 0;
+  $("pickerEmpty").classList.toggle("hidden", picker.matches.length > 0);
+  renderPicker();
+}
+function renderPicker() {
+  const ul = $("pickerList"); ul.textContent = "";
+  picker.matches.slice(0, 80).forEach((i, n) => {
+    const li = document.createElement("li"); li.className = n === picker.choice ? "on" : ""; li.dataset.i = i;
+    li.textContent = study.classes[i].hu;
+    if (fold(study.classes[i].en) !== fold(study.classes[i].hu)) { const s = document.createElement("span"); s.className = "en"; s.textContent = study.classes[i].en; li.appendChild(s); }
+    ul.appendChild(li);
+  });
+  const on = ul.children[picker.choice]; if (on) on.scrollIntoView({ block: "nearest" });
+}
+function pickerClose(kind) { if (!picker) return; const p = picker; closePicker(); (kind === "skip" ? p.onSkip : p.onCancel)(); updateHint(); }
+$("skipBtn").addEventListener("mousedown", event => { event.preventDefault(); pickerClose("skip"); });
+$("cancelBtn").addEventListener("mousedown", event => { event.preventDefault(); pickerClose("cancel"); });
+$("pickerInput").addEventListener("input", filterPicker);
+$("pickerInput").addEventListener("keydown", event => {
+  if (!picker) return;
+  event.stopPropagation();
+  if (event.key === "Enter") { event.preventDefault(); if (picker.matches.length) { const p = picker; const i = p.matches[p.choice]; closePicker(); p.onPick(i); updateHint(); } }
+  else if (event.key === "Escape") pickerClose("cancel");
+  else if (event.key === "ArrowDown" || event.key === "ArrowUp") { event.preventDefault(); const n = Math.min(picker.matches.length, 80); if (n) { picker.choice = (picker.choice + (event.key === "ArrowDown" ? 1 : -1) + n) % n; renderPicker(); } }
+});
+$("pickerList").addEventListener("mousedown", event => {
+  const li = event.target.closest("li"); if (!li || !picker) return; event.preventDefault();
+  const p = picker; closePicker(); p.onPick(+li.dataset.i); updateHint();
+});
+
+function positionReview() {
+  const el = $("review"), i = current ? activeSuggestion() : -1;
+  if (!current || current.mode !== "fix" || i < 0 || picker) { el.style.display = "none"; return; }
+  const s = current.suggestions[i];
+  $("reviewLabel").textContent = classLabel(s.label);
+  el.style.display = "block";
+  const w = el.offsetWidth, h = el.offsetHeight;
+  let x = s.x0 * scale, y = s.y1 * scale + 6;
+  if (y + h > canvas.height) y = Math.max(s.y0 * scale - h - 6, 0);
+  el.style.left = Math.max(Math.min(x, canvas.width - w), 0) + "px"; el.style.top = Math.min(y, canvas.height - h) + "px";
+}
+
+function review(decision) {
+  if (!current || paused || picker || feedback || current.mode !== "fix") return;
+  const i = activeSuggestion(); if (i < 0) return;
+  const s = current.suggestions[i], t = now();
+  if (decision === "relabel") {
+    $("review").style.display = "none";
+    openPicker(s, label => { s.state = "relabelled"; s.new_label = label; current.reviews.push({ index: i, decision, label: s.label, new_label: label, score: s.score, t_decision: t, t_label: now() }); current.actions.push({ type: "review", index: i }); draw(); updateHint(); },
+      () => { draw(); updateHint(); },
+      () => { s.state = "deleted"; current.reviews.push({ index: i, decision: "delete", via: "not_listed", label: s.label, score: s.score, t_decision: t, t_label: now() }); current.actions.push({ type: "review", index: i }); draw(); updateHint(); });
+    return;
+  }
+  s.state = decision === "accept" ? "accepted" : "deleted";
+  current.reviews.push({ index: i, decision, label: s.label, score: s.score, t_decision: t });
+  current.actions.push({ type: "review", index: i });
+  draw(); updateHint();
+}
+$("revOk").onclick = () => review("accept"); $("revRelabel").onclick = () => review("relabel"); $("revDelete").onclick = () => review("delete");
+
+function undo() {
+  if (!current || paused || feedback) return;
+  if (picker) { pickerClose("cancel"); return; }
+  if (drag) { drag = null; draw(); return; }
+  const last = current.actions.pop(); if (!last) return;
+  current.undos++;
+  if (last.type === "box") current.boxes.pop();
+  else { const s = current.suggestions[last.index]; s.state = "pending"; delete s.new_label; current.reviews.push({ index: last.index, decision: "undo", t_decision: now() }); }
+  draw(); updateHint();
+}
+
+function finals() {
+  const kept = current.suggestions.filter(x => x.state === "accepted" || x.state === "relabelled")
+    .map(x => ({ x0: x.x0, y0: x.y0, x1: x.x1, y1: x.y1, label: x.state === "relabelled" ? x.new_label : x.label, source: "suggestion" }));
+  return current.boxes.map(b => ({ x0: b.x0, y0: b.y0, x1: b.x1, y1: b.y1, label: b.label, source: "draw" })).concat(kept);
+}
+function iou(a, b) {
+  const w = Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0), h = Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0);
+  if (w <= 0 || h <= 0) return 0;
+  const i = w * h; return i / ((a.x1 - a.x0) * (a.y1 - a.y0) + (b.x1 - b.x0) * (b.y1 - b.y0) - i);
+}
+function compare(found, truth, deleted) {
+  const min = study.feedback_min_side;
+  const T = truth.map(t => ({ ...t, small: t.x1 - t.x0 < min || t.y1 - t.y0 < min, match: -1 }));
+  const F = found.map(f => ({ ...f, match: -1, iou: 0 }));
+  const pair = (sameLabel, threshold) => {
+    const options = [];
+    F.forEach((f, i) => T.forEach((t, j) => { if (f.match < 0 && t.match < 0 && (!sameLabel || f.label === t.label)) { const v = iou(f, t); if (v >= threshold) options.push([v, i, j]); } }));
+    options.sort((a, b) => b[0] - a[0]);
+    for (const [v, i, j] of options) if (F[i].match < 0 && T[j].match < 0) { F[i].match = j; F[i].iou = v; T[j].match = i; }
+  };
+  pair(true, 0.3); pair(false, 0.5);
+  const items = [];
+  for (const f of F) {
+    if (f.match < 0) items.push({ kind: "extra", box: f, text: f.source === "suggestion" ? `This suggestion was wrong: ${classLabel(f.label)}` : `No such object here: ${classLabel(f.label)}` });
+    else if (f.label !== T[f.match].label) items.push({ kind: "label", box: f, text: `Wrong label: ${classLabel(f.label)}, should be ${classLabel(T[f.match].label)}` });
+    else if (f.iou < 0.5) items.push({ kind: "loose", box: f, text: `Box not tight enough: ${classLabel(f.label)}` });
+    else items.push({ kind: "ok", box: f, text: `Right: ${classLabel(f.label)}` });
+  }
+  for (const t of T) {
+    if (t.match >= 0 || t.small) continue;
+    const wasSuggested = deleted.some(d => d.label === t.label && iou(d, t) >= 0.5);
+    items.push({ kind: "missed", box: t, text: wasSuggested ? `Good suggestion, but you deleted it: ${classLabel(t.label)}` : `Missed: ${classLabel(t.label)}` });
+  }
+  return items;
+}
+const FEEDBACK_STYLE = { ok: ["#1e8e3e", []], label: ["#d35400", []], loose: ["#d35400", [6, 4]], extra: ["#c0392b", []], missed: ["#c0392b", [6, 4]] };
+function drawFeedback() {
+  for (const item of feedback.items) { const [color, dash] = FEEDBACK_STYLE[item.kind]; boxPath(item.box, color, item.kind === "ok" ? 2 : 3, dash); }
+  for (const kind of ["ok", "label", "loose", "extra", "missed"]) for (const item of feedback.items) if (item.kind === kind) tag(item.box, item.text, FEEDBACK_STYLE[kind][0]);
+}
+function renderFeedbackHint() {
+  const h = $("hint"), bad = feedback.items.filter(i => i.kind !== "ok");
+  const missed = feedback.items.filter(i => i.kind === "missed").length, wrong = bad.length - missed, good = feedback.items.length - bad.length;
+  h.className = "feedback" + (bad.length ? " bad" : "");
+  h.innerHTML = `<div class="fb"><span>${bad.length ? `<b>${good}</b> right, <b>${missed}</b> missed, <b>${wrong}</b> wrong or not tight enough. The red and orange boxes show what to do differently.` : "All correct, well done!"}</span>
+    <button id="fbRetry">Try again</button><button id="fbGo" class="primary">Next (Enter)</button></div>`;
+  $("fbRetry").onclick = retryPractice; $("fbGo").onclick = next;
+}
+function retryPractice() { if (!feedback) return; const attempt = current.attempt + 1; feedback = null; current = null; showImage(steps[state.step], attempt); }
+
+function next() {
+  if (!current || paused || picker) return;
+  if (feedback) { if (now() - feedback.shown < 800) return; feedback = null; current = null; state.step++; save(); run(); return; }
+  if (now() - current.shown_ms < 1200) return;
+  if (current.mode === "fix" && activeSuggestion() >= 0) { toast("There are suggestions you have not checked yet."); return; }
+  if (drag) return;
+  if (!finals().length) {
+    const asked = now(), sure = confirm("You have not labelled anything. Are you sure there is no object from the list in this image?");
+    current.confirm_ms += now() - asked; lastInput = now();
+    if (!sure) return;
+  }
+  current.submit_ms = now();
+  const record = { ...current };
+  delete record.actions;
+  record.suggestions = current.suggestions.map(s => ({ x0: s.x0, y0: s.y0, x1: s.x1, y1: s.y1, label: s.label, score: s.score, state: s.state, new_label: s.new_label }));
+  const truth = study.tasks[current.task].truth;
+  if (current.practice && truth) {
+    const deleted = current.suggestions.filter(x => x.state === "deleted");
+    feedback = { items: compare(finals(), truth, deleted), shown: now() };
+    record.feedback = feedback.items.map(i => ({ kind: i.kind, label: i.box.label }));
+  }
+  send(record);
+  if (feedback) { $("nextBtn").textContent = "Next (Enter)"; draw(); updateHint(); return; }
+  if (!current.practice) state.measured_done++;
+  current = null; state.step++; save(); run();
+}
+
+function setPause(on, kind) {
+  if (!current || paused === on) return;
+  const was = pauseKind;
+  paused = on; pauseKind = on ? kind : null;
+  $("pause").style.display = on && kind === "pause" ? "flex" : "none";
+  $("help").style.display = on && kind === "help" ? "flex" : "none";
+  if (on) pauseStart = now();
+  else { const spent = now() - pauseStart; current.paused_ms += spent; if (was === "help") current.help_ms += spent; lastInput = now(); }
+}
+function togglePause() { setPause(!paused, "pause"); }
+$("pause").onclick = togglePause;
+$("helpBtn").onclick = () => setPause(true, "help");
+$("helpClose").onclick = () => setPause(false);
+
+function toast(text) { const t = $("toast"); t.textContent = text; t.style.display = "block"; clearTimeout(t.timer); t.timer = setTimeout(() => t.style.display = "none", 2600); }
+
+window.addEventListener("keydown", event => {
+  if (document.activeElement === $("pickerInput")) return;
+  if ($("work").classList.contains("hidden")) return;
+  if (picker) { $("pickerInput").focus(); return; }
+  const k = event.key.toLowerCase();
+  if (pauseKind === "help") { if (k === "escape" || k === "enter" || k === "?") { event.preventDefault(); setPause(false); } return; }
+  if (k === "p") { togglePause(); return; }
+  if (k === "?") { setPause(true, "help"); return; }
+  if (paused) return;
+  if (k === "enter") { event.preventDefault(); next(); }
+  else if (k === "z" || ((event.ctrlKey || event.metaKey) && k === "z")) { event.preventDefault(); undo(); }
+  else if (k === "escape") { if (drag) { drag = null; draw(); } }
+  else if (feedback) return;
+  else if (k === "g") { event.preventDefault(); review("accept"); }
+  else if (k === "l") { event.preventDefault(); review("relabel"); }
+  else if (k === "d" || k === "delete" || k === "backspace") { event.preventDefault(); review("delete"); }
+});
+$("undoBtn").onclick = undo; $("nextBtn").onclick = next; $("pauseBtn").onclick = togglePause;
+$("finishBtn").onclick = () => { if (confirm("Are you sure you want to finish? The image that is open now will not count.")) finish(false); };
+window.addEventListener("resize", () => { if (current && img) { fit(); draw(); positionReview(); } });
+
+function shareUrl() { return location.origin + location.pathname; }
+async function shareLink() {
+  const url = shareUrl();
+  if (navigator.share) { try { await navigator.share({ title: document.title, url }); return; } catch (e) { if (e.name === "AbortError") return; } }
+  try { await navigator.clipboard.writeText(url); toast("Link copied."); } catch { prompt("Copy the link:", url); }
+}
+
+function finish(all) {
+  if (!state.finished) { state.finished = true; send({ ...base("end"), measured_done: state.measured_done, completed_all: all, minutes: state.measured_started ? (Date.now() - state.measured_started) / 60000 : 0 }); }
+  current = null; save();
+  screenTo("done");
+  const el = $("done");
+  el.innerHTML = `<h1>Thank you for your help!</h1><p class="lead">Images you labelled: <b>${state.measured_done}</b>. This helps my research a lot.</p>
+    <p class="muted" id="syncState"></p>
+    <p>If you know someone who could spare 20 minutes, I would be very grateful if you passed the link on.</p>
+    <div class="actions"><button id="share" class="primary">Share link</button><button id="again">Continue labelling</button><button id="dl">Download my data (JSON)</button></div>`;
+  const sync = () => { $("syncState").textContent = !ENDPOINT ? "Test mode: the data are only in this browser." : state.queue.length ? `Still sending (${state.queue.length} left), please do not close the page.` : "All data have been sent, you can close the page."; };
+  sync(); const timer = setInterval(() => { if (!$("syncState")) clearInterval(timer); else sync(); }, 1000);
+  $("share").onclick = shareLink;
+  $("again").onclick = () => { state.finished = false; save(); run(); };
+  $("dl").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(state.archive)], { type: "application/json" })); a.download = `annotations_${state.participant.slice(0, 8)}.json`; a.click(); };
+}
+
+setInterval(() => {
+  if (!state || !state.measured_started || !study) return;
+  const minutes = (Date.now() - state.measured_started) / 60000;
+  $("elapsed").textContent = Math.floor(minutes);
+  $("bar").style.width = Math.min(100, 100 * minutes / study.target_minutes) + "%";
+  if (minutes >= study.target_minutes && !state.target_told && current) { state.target_told = true; save(); toast(`${study.target_minutes} minutes are up, thank you! You can go on if you like, or leave with the Finish button.`); }
+}, 3000);
+
+function readyCheck() { $("startBtn").disabled = !(study && $("consent").checked && document.querySelector("input[name=exp]:checked") && document.querySelector("input[name=dev]:checked")); }
+document.querySelectorAll("#welcome input").forEach(i => i.addEventListener("change", readyCheck));
+
+$("startBtn").onclick = () => {
+  state = { participant: uuid(), number: crypto.getRandomValues(new Uint32Array(1))[0], experience: document.querySelector("input[name=exp]:checked").value,
+    device: document.querySelector("input[name=dev]:checked").value, started: new Date().toISOString(), step: 0, measured_done: 0, queue: [], archive: [] };
+  steps = buildSteps(); save();
+  send({ ...base("start"), experience: state.experience, device: state.device, user_agent: navigator.userAgent, screen: [screen.width, screen.height], dpr: window.devicePixelRatio, language: navigator.language });
+  run();
+};
+$("resumeBtn").onclick = () => { state = load(); state.finished = false; steps = buildSteps(); save(); flush(); run(); };
+
+fetch("study_en.json").then(r => r.json()).then(data => {
+  study = data; renderClassList(); readyCheck(); $("target").textContent = study.target_minutes;
+  if (matchMedia("(pointer: coarse)").matches && !matchMedia("(any-pointer: fine)").matches) {
+    screenTo("mobile"); $("linkText").textContent = shareUrl();
+    $("copyLink").onclick = async () => { try { await navigator.clipboard.writeText(shareUrl()); toast("Link copied."); } catch { if (navigator.share) navigator.share({ url: shareUrl() }); } };
+    return;
+  }
+  const previous = load();
+  if (previous && previous.participant && !previous.finished) $("resumeBox").classList.remove("hidden");
+  if (previous && previous.queue && previous.queue.length) { state = previous; flush(); }
+}).catch(() => { $("welcome").innerHTML = "<h1>Error</h1><p>The task could not be loaded. Please refresh the page.</p>"; });
+</script>
+</body>
+</html>
