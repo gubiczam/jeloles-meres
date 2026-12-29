@@ -663,6 +663,7 @@
     }
   ],
   "idle_seconds": 30,
+  "paid_minutes": 6,
   "practice_files": {
     "draw": [
       "001.jpg"

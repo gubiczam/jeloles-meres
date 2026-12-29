@@ -114,7 +114,8 @@
 <section id="welcome" class="card">
   <h1>How long does it take to label an object in an image?</h1>
   <p class="lead">I am a university student working on object detection: systems that learn to find objects in images and draw a box around them. These models learn from images annotated by hand, and annotation takes a lot of time and money. I study how to spend this effort in the most efficient way. For this I need to know how long it takes a person to label an object.</p>
-  <p>It takes about 20 minutes, but you can stop at any time: every finished image counts. You need a computer and a mouse (a touchpad works too); it does not work on a phone. There is no need to hurry, your own pace is what matters.</p>
+  <p id="length">It takes about 20 minutes, but you can stop at any time: every finished image counts. You need a computer and a mouse (a touchpad works too); it does not work on a phone. There is no need to hurry, your own pace is what matters.</p>
+  <p id="payment" class="hidden">You are paid through the platform you came from. I do not store your ID on that platform.</p>
   <p>The study is anonymous. I do not ask for your name or e-mail address, and I do not store IP addresses. I save your boxes and labels, their timing, your answers to the two questions below, and basic technical data (browser, screen size, browser language).</p>
   <div class="q"><div class="qt">Have you labelled objects in images before?</div>
     <div class="chips"><label><input type="radio" name="exp" value="none">Never</label><label><input type="radio" name="exp" value="some">A few times</label><label><input type="radio" name="exp" value="lot">Regularly</label></div></div>
@@ -172,7 +173,8 @@
 
 <script>
 "use strict";
-const STORE = "owod_timing_v2_en";
+const CODE = (new URLSearchParams(location.search).get("paid") || "").replace(/[^A-Za-z0-9_-]/g, "");
+const STORE = "owod_timing_v2_en" + (CODE ? "_paid" : "");
 const $ = id => document.getElementById(id);
 const canvas = $("canvas"), ctx = canvas.getContext("2d");
 const ENDPOINT = (window.TIMING_ENDPOINT || "").trim();
@@ -218,8 +220,12 @@ async function flush() {
 }
 
 function base(kind) {
-  return { v: 2, page: "en", kind, participant: state.participant, number: state.number, sent_at: new Date().toISOString() };
+  return { v: 2, page: "en", kind, paid: !!CODE, participant: state.participant, number: state.number, sent_at: new Date().toISOString() };
 }
+
+const goalMinutes = () => CODE ? study.paid_minutes : study.target_minutes;
+const measuredMinutes = () => state.measured_started ? (Date.now() - state.measured_started) / 60000 : 0;
+const paidDone = () => !!CODE && measuredMinutes() >= study.paid_minutes && state.measured_done >= study.block_images;
 
 function classLabel(i) { return study.classes[i].hu; }
 
@@ -268,7 +274,8 @@ function showIntro(kind) {
       <p><button class="primary" id="go">Try it</button></p>`;
   } else {
     el.innerHTML = `<h2>Ready to start</h2><p>From now on the time of every image is recorded. Every few images the task switches between working with and without model suggestions. The bar at the top always shows which one you are doing.</p>
-      <p>I am asking for about <b>${study.target_minutes} minutes</b>. I will tell you when the time is up, but you are welcome to go on. You can leave at any time with the <b>Finish</b> button.</p><p><button class="primary" id="go">Go</button></p>`;
+      <p>${CODE ? `I am asking for at least <b>${study.paid_minutes} minutes</b> and <b>${study.block_images} images</b>. Once you have done both, the task ends by itself after the current image and you get the completion code. You can leave earlier with the <b>Finish</b> button, but then there is no code.`
+        : `I am asking for about <b>${study.target_minutes} minutes</b>. I will tell you when the time is up, but you are welcome to go on. You can leave at any time with the <b>Finish</b> button.`}</p><p><button class="primary" id="go">Go</button></p>`;
     if (!state.measured_started) { state.measured_started = Date.now(); save(); }
   }
   $("go").onclick = () => { state.step++; save(); run(); };
@@ -588,7 +595,8 @@ function next() {
   send(record);
   if (feedback) { $("nextBtn").textContent = "Next (Enter)"; draw(); updateHint(); return; }
   if (!current.practice) state.measured_done++;
-  current = null; state.step++; save(); run();
+  current = null; state.step++; save();
+  if (paidDone()) finish(false); else run();
 }
 
 function setPause(on, kind) {
@@ -625,10 +633,10 @@ window.addEventListener("keydown", event => {
   else if (k === "d" || k === "delete" || k === "backspace") { event.preventDefault(); review("delete"); }
 });
 $("undoBtn").onclick = undo; $("nextBtn").onclick = next; $("pauseBtn").onclick = togglePause;
-$("finishBtn").onclick = () => { if (confirm("Are you sure you want to finish? The image that is open now will not count.")) finish(false); };
+$("finishBtn").onclick = () => { if (confirm("Are you sure you want to finish? The image that is open now will not count." + (CODE ? " You will not get a completion code." : ""))) finish(false); };
 window.addEventListener("resize", () => { if (current && img) { fit(); draw(); positionReview(); } });
 
-function shareUrl() { return location.origin + location.pathname; }
+function shareUrl() { return location.origin + location.pathname + (CODE ? location.search : ""); }
 async function shareLink() {
   const url = shareUrl();
   if (navigator.share) { try { await navigator.share({ title: document.title, url }); return; } catch (e) { if (e.name === "AbortError") return; } }
@@ -636,27 +644,30 @@ async function shareLink() {
 }
 
 function finish(all) {
-  if (!state.finished) { state.finished = true; send({ ...base("end"), measured_done: state.measured_done, completed_all: all, minutes: state.measured_started ? (Date.now() - state.measured_started) / 60000 : 0 }); }
+  if (!state.finished) { state.finished = true; state.earned = paidDone(); send({ ...base("end"), measured_done: state.measured_done, completed_all: all, minutes: measuredMinutes(), earned: state.earned }); }
   current = null; save();
   screenTo("done");
   const el = $("done");
   el.innerHTML = `<h1>Thank you for your help!</h1><p class="lead">Images you labelled: <b>${state.measured_done}</b>. This helps my research a lot.</p>
     <p class="muted" id="syncState"></p>
-    <p>If you know someone who could spare 20 minutes, I would be very grateful if you passed the link on.</p>
-    <div class="actions"><button id="share" class="primary">Share link</button><button id="again">Continue labelling</button><button id="dl">Download my data (JSON)</button></div>`;
+    ${state.earned ? `<p>Your completion code: <b id="code">${CODE}</b></p><p>Copy it and enter it on the platform you came from.</p>`
+      : CODE ? "<p>The task is not complete yet, so there is no completion code. You can continue, or return your submission on the platform you came from.</p>"
+      : "<p>If you know someone who could spare 20 minutes, I would be very grateful if you passed the link on.</p>"}
+    <div class="actions">${state.earned ? `<button id="copyCode" class="primary">Copy code</button>` : `${CODE ? "" : `<button id="share" class="primary">Share link</button>`}<button id="again">Continue labelling</button>`}<button id="dl">Download my data (JSON)</button></div>`;
   const sync = () => { $("syncState").textContent = !ENDPOINT ? "Test mode: the data are only in this browser." : state.queue.length ? `Still sending (${state.queue.length} left), please do not close the page.` : "All data have been sent, you can close the page."; };
   sync(); const timer = setInterval(() => { if (!$("syncState")) clearInterval(timer); else sync(); }, 1000);
-  $("share").onclick = shareLink;
-  $("again").onclick = () => { state.finished = false; save(); run(); };
+  if ($("copyCode")) $("copyCode").onclick = async () => { try { await navigator.clipboard.writeText(CODE); toast("Code copied."); } catch { prompt("Copy the code:", CODE); } };
+  if ($("share")) $("share").onclick = shareLink;
+  if ($("again")) $("again").onclick = () => { state.finished = false; save(); run(); };
   $("dl").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(state.archive)], { type: "application/json" })); a.download = `annotations_${state.participant.slice(0, 8)}.json`; a.click(); };
 }
 
 setInterval(() => {
   if (!state || !state.measured_started || !study) return;
-  const minutes = (Date.now() - state.measured_started) / 60000;
+  const minutes = measuredMinutes();
   $("elapsed").textContent = Math.floor(minutes);
-  $("bar").style.width = Math.min(100, 100 * minutes / study.target_minutes) + "%";
-  if (minutes >= study.target_minutes && !state.target_told && current) { state.target_told = true; save(); toast(`${study.target_minutes} minutes are up, thank you! You can go on if you like, or leave with the Finish button.`); }
+  $("bar").style.width = Math.min(100, 100 * minutes / goalMinutes()) + "%";
+  if (!CODE && minutes >= study.target_minutes && !state.target_told && current) { state.target_told = true; save(); toast(`${study.target_minutes} minutes are up, thank you! You can go on if you like, or leave with the Finish button.`); }
 }, 3000);
 
 function readyCheck() { $("startBtn").disabled = !(study && $("consent").checked && document.querySelector("input[name=exp]:checked") && document.querySelector("input[name=dev]:checked")); }
@@ -672,13 +683,18 @@ $("startBtn").onclick = () => {
 $("resumeBtn").onclick = () => { state = load(); state.finished = false; steps = buildSteps(); save(); flush(); run(); };
 
 fetch("study_en.json").then(r => r.json()).then(data => {
-  study = data; renderClassList(); readyCheck(); $("target").textContent = study.target_minutes;
+  study = data; renderClassList(); readyCheck(); $("target").textContent = goalMinutes();
+  if (CODE) {
+    $("progress").title = ""; $("payment").classList.remove("hidden");
+    $("length").textContent = "The task takes about 10 minutes in total, and you get a completion code at the end. You need a computer and a mouse (a touchpad works too). Work at your own pace but carefully: label every object that is on the list. You can stop at any time, but the code is given only for the complete task.";
+  }
   if (matchMedia("(pointer: coarse)").matches && !matchMedia("(any-pointer: fine)").matches) {
     screenTo("mobile"); $("linkText").textContent = shareUrl();
     $("copyLink").onclick = async () => { try { await navigator.clipboard.writeText(shareUrl()); toast("Link copied."); } catch { if (navigator.share) navigator.share({ url: shareUrl() }); } };
     return;
   }
   const previous = load();
+  if (CODE && previous && previous.finished) { state = previous; steps = buildSteps(); flush(); finish(false); return; }
   if (previous && previous.participant && !previous.finished) $("resumeBox").classList.remove("hidden");
   if (previous && previous.queue && previous.queue.length) { state = previous; flush(); }
 }).catch(() => { $("welcome").innerHTML = "<h1>Error</h1><p>The task could not be loaded. Please refresh the page.</p>"; });
